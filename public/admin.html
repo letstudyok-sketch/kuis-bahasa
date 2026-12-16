@@ -72,6 +72,19 @@ body{background:#f4f1ea}
  .sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}
  .sidebar .side-title{width:100%}
  .sidebar button{width:auto;flex:1 1 42%}}
+
+.folder{border:3px solid #2b2140;border-radius:16px;margin:10px 0;background:#fffdf7;overflow:hidden}
+.folder>summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 16px;background:#ffe9a8;list-style:none}
+.folder>summary::-webkit-details-marker{display:none}
+.folder>summary::before{content:'📁 '}
+.folder[open]>summary::before{content:'📂 '}
+.subfolder{margin:10px 14px;border:2px solid #2b2140;border-radius:14px;background:#fff;overflow:hidden}
+.subfolder>summary{cursor:pointer;font-weight:900;padding:11px 14px;background:#ffd6e7;list-style:none}
+.subfolder>summary::-webkit-details-marker{display:none}
+.subfolder>summary::before{content:'📁 '}
+.subfolder[open]>summary::before{content:'📂 '}
+.subfolder .item{margin:10px}
+.count{background:#2b2140;color:#ffc93c;border-radius:999px;padding:2px 11px;font-size:14px}
 </style></head><body><div class="wrap">
 <div class="brand"><img src="/logo-lso.png" alt="Logo Let's StudyOk">
   <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
@@ -207,10 +220,28 @@ async function load(){
   renderStats(qs);
   loadMembers();
   loadKonten();
-  $('list').innerHTML=qs.slice().reverse().map(q=>`<div class="item">
-    <b>${q.subject==='japanese'?'🇯🇵':'🇬🇧'} ${q.tense}</b> <small>(${q.level||'UMUM'} • ${q.source||'manual'})</small><br>${q.question}<br>
+  const item=q=>`<div class="item">
+    <b>${q.question}</b> <small>(${q.source||'manual'})</small><br>
     <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
-    <button class="del" onclick="del(${q.id})">Hapus</button></div>`).join('');
+    <button class="del" onclick="del(${q.id})">Hapus</button></div>`;
+  const levels=['SD','SMP','SMA','UMUM'];
+  const groups=[['english','🇬🇧 Bahasa Inggris'],['japanese','🇯🇵 Bahasa Jepang']];
+  $('list').innerHTML=groups.map(([subj,title])=>{
+    const sub=qs.filter(q=>(q.subject||'english')===subj);
+    const cats=[...new Set(sub.map(q=>q.tense))];
+    return `<details class="folder"><summary>${title} <span class="count">${sub.length} soal</span></summary>`+
+      cats.map(c=>{
+        const inCat=sub.filter(q=>q.tense===c);
+        return `<details class="folder" style="margin:12px"><summary>${c} <span class="count">${inCat.length}</span></summary>`+
+          levels.map(lv=>{
+            const inLv=inCat.filter(q=>(q.level||'UMUM')===lv);
+            if(!inLv.length)return '';
+            const icon={SD:'🎒',SMP:'📘',SMA:'🎓',UMUM:'🌐'}[lv];
+            return `<details class="subfolder"><summary>${icon} ${lv} <span class="count">${inLv.length} soal</span></summary>`+
+              inLv.slice().reverse().map(item).join('')+'</details>';
+          }).join('')+'</details>';
+      }).join('')+'</details>';
+  }).join('');
 }
 function toggleEye(id,btn){
   const el=$(id);const show=el.type==='password';
