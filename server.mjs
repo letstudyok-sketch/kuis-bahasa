@@ -125,7 +125,19 @@ async function aiGenerate(tense, count, level, subject) {
   } else return null;
   const m = text.match(/\[[\s\S]*\]/);
   if (!m) throw new Error('AI tidak mengembalikan JSON soal');
-  return JSON.parse(m[0]).slice(0, count).map(q => ({
+  let arr = null;
+  const cleaned = m[0].replace(/,\s*([}\]])/g, '$1');
+  try { arr = JSON.parse(cleaned); } catch {}
+  if (!Array.isArray(arr)) {
+    // selamatkan objek soal satu per satu yang masih utuh
+    arr = [];
+    for (const om of cleaned.matchAll(/\{[^{}]*\}/g)) {
+      try { const o = JSON.parse(om[0]); if (o.question && Array.isArray(o.options)) arr.push(o); } catch {}
+    }
+  }
+  if (!arr.length) throw new Error('JSON dari AI rusak, coba Generate lagi');
+  return arr.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 4)
+    .slice(0, count).map(q => ({
     subject: subject || 'english', tense, question: String(q.question), options: q.options.map(String).slice(0, 4),
     answer: Number(q.answer) || 0, explanation: String(q.explanation || ''), source: 'ai' }));
 }
