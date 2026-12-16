@@ -121,7 +121,9 @@ small{opacity:.7}
   <button onclick="addManual()">Simpan Soal</button>
 </div>
 
-<div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
+<div class="card"><h2>👥 Member Terdaftar (<span id="memberTotal">0</span>)</h2>
+  <div class="stats" id="members"><p>Masuk sebagai admin dulu untuk melihat member.</p></div></div>
+  <div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
   <p>Masuk sebagai admin dulu untuk melihat rekapnya.</p></div></div>
   <div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2><div id="list"></div></div>
 </div>
@@ -142,6 +144,7 @@ async function load(){
   $('msg').textContent='✅ Terhubung sebagai admin';
   $('total').textContent=qs.length;
   renderStats(qs);
+  loadMembers();
   $('list').innerHTML=qs.slice().reverse().map(q=>`<div class="item">
     <b>${q.subject==='japanese'?'🇯🇵':'🇬🇧'} ${q.tense}</b> <small>(${q.level||'UMUM'} • ${q.source||'manual'})</small><br>${q.question}<br>
     <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
@@ -165,6 +168,16 @@ function showBanner(text,ok=true){
   const b=$('banner');b.textContent=text;
   b.className='banner '+(ok?'ok':'err');
   b.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function loadMembers(){
+  const r=await fetch('/api/admin/members',{headers:{'x-admin-password':$('pass').value}});
+  if(!r.ok)return;
+  const ms=await r.json();
+  $('memberTotal').textContent=ms.length;
+  const fmt=t=>t?new Date(t).toLocaleString('id-ID'):'—';
+  $('members').innerHTML=ms.length?'<table><tr><th>Nama</th><th>Email</th><th>Daftar</th><th>Terakhir main</th><th>Kunjungan</th></tr>'+
+    ms.map(m=>`<tr><td>${m.name}</td><td>${m.email}</td><td>${fmt(m.joined)}</td><td>${fmt(m.lastVisit)}</td><td>${m.visits||1}</td></tr>`).join('')+'</table>'
+    :'<p>Belum ada member terdaftar.</p>';
 }
 function renderStats(qs){
   const levels=['SD','SMP','SMA','UMUM'];
