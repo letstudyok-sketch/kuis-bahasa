@@ -51,7 +51,7 @@ footer a{color:#c4b5fd;font-weight:700;text-decoration:none}
 @media(max-width:860px){.hero,.quote{grid-template-columns:1fr}nav a{margin-left:12px}.stats b{font-size:30px}}
 </style></head><body>
 <nav><img src="/logo-lso.png" alt="Logo LSO"><b>Let's <span class="grad">StudyOk</span></b><span class="sp"></span>
-<a class="active" href="#">Beranda</a><a href="#profil">Profil</a><a href="#kegiatan">Kegiatan</a><a href="#event">Event</a>
+<a class="active" href="#">Beranda</a><a href="#profil">Profil</a><a href="#kegiatan">Kegiatan</a><a href="#event">Event</a><a href="#galeri">Galeri</a>
 <a class="pill primary" href="/kuis" style="margin-left:20px">Main Kuis ↗</a></nav>
 <div class="hero">
 <div>
@@ -85,6 +85,9 @@ YouTube: <a href="https://www.youtube.com/@LetsStudyOkLSO" target="_blank" rel="
 <section id="event"><h2 class="serif">Event <span class="grad">Mendatang</span></h2>
 <p class="sub">Catat tanggalnya, jangan sampai ketinggalan.</p>
 <div class="grid" id="eventList"><p class="empty">Memuat event…</p></div></section>
+<section id="galeri"><h2 class="serif">Galeri <span class="grad">Kegiatan</span></h2>
+<p class="sub">Momen belajar bareng Sahabat Belajar.</p>
+<div class="grid" id="galeriList"><p class="empty">Memuat foto…</p></div></section>
 <section><div class="quote">
 <blockquote class="serif">“Belajar pelan-pelan tapi konsisten, itu yang bikin sampai.”</blockquote>
 <div class="stats">
@@ -109,4 +112,10 @@ fetch('/api/konten').then(r=>r.json()).then(k=>{
     `<div class="card"><span class="when">${esc(x.waktu)}</span><h3>${esc(x.judul)}</h3><p>${esc(x.isi)}</p></div>`).join('')
     :'<p class="empty">Belum ada event terjadwal. Pantau terus ya, Sahabat Belajar! 👀</p>';
 }).catch(()=>{document.getElementById('eventList').innerHTML='<p class="empty">Event belum bisa dimuat.</p>';});
+fetch('/api/galeri').then(r=>r.json()).then(foto=>{
+  const el=document.getElementById('galeriList');
+  el.innerHTML=(foto&&foto.length)?foto.map(f=>
+   `<figure class="card" style="margin:0;padding:14px"><img src="${f.src}" alt="${esc(f.ket)}" loading="lazy" style="width:100%;height:220px;object-fit:cover;border-radius:18px">${f.ket?`<figcaption style="margin-top:10px;color:#4b4b6e;font-weight:700">${esc(f.ket)}</figcaption>`:''}</figure>`).join('')
+   :'<p class="empty">Foto kegiatan segera hadir. Pantau terus ya!</p>';
+}).catch(()=>{document.getElementById('galeriList').innerHTML='<p class="empty">Galeri belum bisa dimuat.</p>';});
 </script></body></html>
