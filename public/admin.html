@@ -36,6 +36,14 @@ small{opacity:.7}
 .banner.ok{display:block;background:#2ed573;color:#fff;animation:bannerpop .4s cubic-bezier(.2,1.6,.4,1)}
 .banner.err{display:block;background:#ff4757;color:#fff}
 @keyframes bannerpop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+
+.stats{overflow-x:auto;margin:10px 0}
+.stats table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+.stats th,.stats td{border:2px solid #2b2140;padding:7px 9px;text-align:center}
+.stats th{background:#2b2140;color:#ffc93c}
+.stats td:first-child,.stats th:first-child{text-align:left;font-weight:800}
+.stats tr.tot td{background:#ffe9a8;font-weight:900}
+.stats h3{margin:14px 0 6px}
 </style></head><body><div class="wrap">
 <div class="brand"><img src="/logo-lso.png" alt="Logo Let's StudyOk">
   <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
@@ -95,7 +103,9 @@ small{opacity:.7}
   <button onclick="addManual()">Simpan Soal</button>
 </div>
 
-<div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2><div id="list"></div></div>
+<div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
+  <p>Masuk sebagai admin dulu untuk melihat rekapnya.</p></div></div>
+  <div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2><div id="list"></div></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -113,6 +123,7 @@ async function load(){
   const qs=await r.json();
   $('msg').textContent='✅ Terhubung sebagai admin';
   $('total').textContent=qs.length;
+  renderStats(qs);
   $('list').innerHTML=qs.slice().reverse().map(q=>`<div class="item">
     <b>${q.subject==='japanese'?'🇯🇵':'🇬🇧'} ${q.tense}</b> <small>(${q.level||'UMUM'} • ${q.source||'manual'})</small><br>${q.question}<br>
     <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
@@ -122,6 +133,26 @@ function showBanner(text,ok=true){
   const b=$('banner');b.textContent=text;
   b.className='banner '+(ok?'ok':'err');
   b.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function renderStats(qs){
+  const levels=['SD','SMP','SMA','UMUM'];
+  const groups=[['english','🇬🇧 Bahasa Inggris — Tenses'],['japanese','🇯🇵 Bahasa Jepang']];
+  let html='';
+  for(const [subj,title] of groups){
+    const sub=qs.filter(q=>(q.subject||'english')===subj);
+    const cats=[...new Set(sub.map(q=>q.tense))];
+    html+=`<h3>${title} — total ${sub.length} soal</h3><table><tr><th>Kategori</th>`+
+      levels.map(l=>`<th>${l}</th>`).join('')+'<th>Total</th></tr>';
+    for(const c of cats){
+      const row=levels.map(l=>sub.filter(q=>q.tense===c&&(q.level||'UMUM')===l).length);
+      html+=`<tr><td>${c}</td>`+row.map(n=>`<td>${n||'—'}</td>`).join('')+
+        `<td><b>${row.reduce((a,b)=>a+b,0)}</b></td></tr>`;
+    }
+    const tot=levels.map(l=>sub.filter(q=>(q.level||'UMUM')===l).length);
+    html+='<tr class="tot"><td>TOTAL</td>'+tot.map(n=>`<td>${n}</td>`).join('')+
+      `<td>${sub.length}</td></tr></table>`;
+  }
+  $('stats').innerHTML=html;
 }
 async function generate(){
   $('banner').className='banner';
