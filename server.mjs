@@ -4,6 +4,7 @@
 // AI: isi salah satu env GEMINI_API_KEY atau OPENAI_API_KEY untuk soal otomatis.
 //     Tanpa API key, generator memakai template bawaan (tetap jalan offline).
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,7 +68,16 @@ function readBody(req) {
     req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
   });
 }
-function isAdmin(req) { return req.headers['x-admin-password'] === ADMIN_PASSWORD; }
+const PASS_FILE = process.env.VERCEL ? '/tmp/admin-pass.json' : path.join(__dirname, 'data', 'admin-pass.json');
+const hashPass = pw => crypto.createHash('sha256').update(String(pw)).digest('hex');
+function storedPassHash(){ try{return JSON.parse(fs.readFileSync(PASS_FILE,'utf8')).hash;}catch{return null;} }
+function savePass(pw){ fs.mkdirSync(path.dirname(PASS_FILE),{recursive:true});
+  fs.writeFileSync(PASS_FILE, JSON.stringify({hash:hashPass(pw)})); }
+function isAdmin(req) {
+  const given = req.headers['x-admin-password'] || '';
+  const stored = storedPassHash();
+  return stored ? hashPass(given) === stored : given === ADMIN_PASSWORD;
+}
 
 // ---------- generator template (offline, tanpa API key) ----------
 const TEMPLATES = {
@@ -174,8 +184,25 @@ export const handler = async (req, res) => {
     return send(res, 200, list);
   }
   // API admin
+  if (p === '/api/admin/reset-password' && req.method === 'POST') {
+    const b = await readBody(req);
+    const proof = String(b.proof || '').trim();
+    const okProof = (geminiKey() && proof === geminiKey()) || (openaiKey() && proof === openaiKey());
+    if (!okProof) return send(res, 401, { error: 'bukti reset salah — masukkan API key AI yang terdaftar di server' });
+    if (!b.newPassword || String(b.newPassword).length < 6)
+      return send(res, 400, { error: 'password baru minimal 6 karakter' });
+    savePass(b.newPassword);
+    return send(res, 200, { ok: true });
+  }
   if (p.startsWith('/api/admin/')) {
     if (!isAdmin(req)) return send(res, 401, { error: 'password admin salah' });
+    if (p === '/api/admin/change-password' && req.method === 'POST') {
+      const b = await readBody(req);
+      if (!b.newPassword || String(b.newPassword).length < 6)
+        return send(res, 400, { error: 'password baru minimal 6 karakter' });
+      savePass(b.newPassword);
+      return send(res, 200, { ok: true });
+    }
     if (p === '/api/admin/questions' && req.method === 'GET') return send(res, 200, questions);
     if (p === '/api/admin/questions' && req.method === 'POST') {
       const b = await readBody(req);
