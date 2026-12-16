@@ -1,0 +1,219 @@
+// Kuis Tenses Web — server game + admin soal + generator AI
+// Jalankan: node server.mjs   lalu buka http://localhost:3000
+// Admin:    http://localhost:3000/admin  (password: env ADMIN_PASSWORD, bawaan "admin123")
+// AI: isi salah satu env GEMINI_API_KEY atau OPENAI_API_KEY untuk soal otomatis.
+//     Tanpa API key, generator memakai template bawaan (tetap jalan offline).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT || 3000);
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const DATA_FILE = path.join(__dirname, 'data', 'soal.json');
+const KEYS_FILE = path.join(__dirname, 'data', 'keys.json');
+function loadKeys(){ try{return JSON.parse(fs.readFileSync(KEYS_FILE,'utf8'));}catch{return{};} }
+function geminiKey(){ return process.env.GEMINI_API_KEY || loadKeys().gemini || ''; }
+function openaiKey(){ return process.env.OPENAI_API_KEY || loadKeys().openai || ''; }
+
+export const TENSES = [
+  'Present Simple','Present Continuous','Present Perfect','Present Perfect Continuous',
+  'Past Simple','Past Continuous','Past Perfect','Past Perfect Continuous',
+  'Future Simple','Future Continuous','Future Perfect','Future Perfect Continuous'];
+
+export const JP_CATEGORIES = ['Hiragana','Katakana','Kosakata','Partikel','Kalimat Dasar'];
+const CATEGORIES = { english: TENSES, japanese: JP_CATEGORIES };
+const SEED_FILE = path.join(__dirname, 'data', 'soal-bawaan.json');
+let SEED = [];
+try { SEED = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')); }
+catch { console.log('⚠️  data/soal-bawaan.json tidak ditemukan — mulai tanpa soal bawaan.'); }
+try { SEED = SEED.concat(JSON.parse(fs.readFileSync(path.join(__dirname,'data','soal-jepang.json'),'utf8'))); } catch {}
+
+function loadData() {
+  let data = [];
+  try { data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch {}
+  // Gabungkan soal bawaan yang belum ada (mis. setelah update versi),
+  // tanpa menghapus soal manual/AI yang sudah ditambahkan admin.
+  const key = q => q.tense + '|' + q.question;
+  const have = new Set(data.map(key));
+  const added = SEED.filter(q => !have.has(key(q)));
+  if (added.length) { data = [...data, ...added]; saveData(data); }
+  return data;
+}
+function saveData(data) {
+  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+}
+let questions = loadData();
+
+// Jenjang: SD hanya soal SD; SMP = soal umum + SMP; SMA = soal umum + SMA.
+function forLevel(list, level) {
+  const lv = String(level || 'all').toUpperCase();
+  if (lv === 'SD') return list.filter(q => q.level === 'SD');
+  if (lv === 'SMP') return list.filter(q => !q.level || q.level === 'UMUM' || q.level === 'SMP');
+  if (lv === 'SMA') return list.filter(q => !q.level || q.level === 'UMUM' || q.level === 'SMA');
+  return list;
+}
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
+function send(res, code, body, type = 'application/json') {
+  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.end(typeof body === 'string' ? body : JSON.stringify(body));
+}
+function readBody(req) {
+  return new Promise(resolve => {
+    let b = ''; req.on('data', c => b += c);
+    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
+  });
+}
+function isAdmin(req) { return req.headers['x-admin-password'] === ADMIN_PASSWORD; }
+
+// ---------- generator template (offline, tanpa API key) ----------
+const TEMPLATES = {
+  'Present Simple': [['He ___ coffee every morning.',['drink','drinks','drinking','drank'],1,'he tunggal + every morning: drinks.'],
+    ['Birds ___ in the sky.',['fly','flies','flying','flew'],0,'birds jamak: fly.']],
+  'Present Continuous': [['Listen! Someone ___ at the door.',['knock','knocks','is knocking','knocked'],2,'Listen! = sedang: is knocking.'],
+    ['I ___ a letter right now.',['write','writes','am writing','wrote'],2,'right now: am writing.']],
+  'Past Simple': [['We ___ to Jambi last week.',['go','went','goes','going'],1,'last week: went.'],
+    ['He ___ his keys yesterday.',['lose','lost','loses','losing'],1,'yesterday: lost.']],
+  'Future Simple': [['It ___ rain tomorrow.',['will','is','was','has'],0,'tomorrow: will rain.'],
+    ['We ___ a party next Saturday.',['will have','has','had','having'],0,'next Saturday: will have.']],
+};
+function templateGenerate(tense, count) {
+  const pool = TEMPLATES[tense] || SEED.filter(s => s.tense === tense)
+    .map(s => [s.question, s.options, s.answer, s.explanation]);
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const t = pool[i % pool.length];
+    out.push({ subject: 'english', tense, question: t[0], options: t[1], answer: t[2],
+      explanation: t[3], source: 'template' });
+  }
+  return out;
+}
+
+// ---------- generator AI (Gemini / OpenAI bila API key ada) ----------
+async function aiGenerate(tense, count, level, subject) {
+  const prompt = (subject === 'japanese'
+    ? `Buat ${count} soal pilihan ganda bahasa Jepang kategori "${tense}" untuk pemula Indonesia, pakai huruf Jepang dan romaji bila perlu. `
+    : `Buat ${count} soal pilihan ganda bahasa Inggris tentang tense "${tense}" `) +
+    `untuk level ${level || 'SMP'}. Setiap soal: kalimat dengan ___ untuk kata yang hilang, ` +
+    `4 pilihan jawaban, indeks jawaban benar (0-3), dan penjelasan singkat bahasa Indonesia. ` +
+    `Balas HANYA JSON array: [{"question":"...","options":["a","b","c","d"],"answer":0,"explanation":"..."}]`;
+  let text = '';
+  if (geminiKey()) {
+    const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    const errors = [];
+    for (const model of models) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=` + geminiKey(), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+      const j = await r.json().catch(() => ({}));
+      text = j.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (text) break;
+      errors.push(model + ': ' + (j.error?.message || ('HTTP ' + r.status)));
+    }
+    if (!text) throw new Error('Gemini menolak — ' + errors.join(' | '));
+  } else if (openaiKey()) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + openaiKey() },
+      body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }] }) });
+    const j = await r.json().catch(() => ({}));
+    text = j.choices?.[0]?.message?.content || '';
+    if (!text) throw new Error('OpenAI menolak — ' + (j.error?.message || ('HTTP ' + r.status)));
+  } else return null;
+  const m = text.match(/\[[\s\S]*\]/);
+  if (!m) throw new Error('AI tidak mengembalikan JSON soal');
+  return JSON.parse(m[0]).slice(0, count).map(q => ({
+    subject: subject || 'english', tense, question: String(q.question), options: q.options.map(String).slice(0, 4),
+    answer: Number(q.answer) || 0, explanation: String(q.explanation || ''), source: 'ai' }));
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const p = url.pathname;
+
+  // halaman
+  if (p === '/' || p === '/admin') {
+    const file = path.join(__dirname, 'public', p === '/' ? 'index.html' : 'admin.html');
+    return fs.readFile(file, (e, d) => e ? send(res, 500, 'halaman tidak ditemukan', 'text/plain')
+      : send(res, 200, d.toString(), MIME['.html']));
+  }
+  if (p === '/logo-lso.png') {
+    return fs.readFile(path.join(__dirname, 'public', 'logo-lso.png'),
+      (e, d) => e ? send(res, 404, 'logo tidak ditemukan', 'text/plain')
+        : (res.writeHead(200, { 'Content-Type': 'image/png' }), res.end(d)));
+  }
+  // API publik: daftar tense + soal untuk main
+  if (p === '/api/tenses') {
+    const subject = url.searchParams.get('subject') === 'japanese' ? 'japanese' : 'english';
+    const pool = forLevel(questions.filter(q => (q.subject || 'english') === subject),
+      url.searchParams.get('level'));
+    return send(res, 200, CATEGORIES[subject].map(t =>
+      ({ name: t, count: pool.filter(q => q.tense === t).length })));
+  }
+  if (p === '/api/questions' && req.method === 'GET') {
+    const tense = url.searchParams.get('tense');
+    const subject = url.searchParams.get('subject') === 'japanese' ? 'japanese' : 'english';
+    let list = forLevel(questions.filter(q => (q.subject || 'english') === subject),
+      url.searchParams.get('level'));
+    if (tense && tense !== 'all') list = list.filter(q => q.tense === tense);
+    return send(res, 200, list);
+  }
+  // API admin
+  if (p.startsWith('/api/admin/')) {
+    if (!isAdmin(req)) return send(res, 401, { error: 'password admin salah' });
+    if (p === '/api/admin/questions' && req.method === 'GET') return send(res, 200, questions);
+    if (p === '/api/admin/questions' && req.method === 'POST') {
+      const b = await readBody(req);
+      const subject = b.subject === 'japanese' ? 'japanese' : 'english';
+      if (!CATEGORIES[subject].includes(b.tense) || !b.question || !Array.isArray(b.options) || b.options.length !== 4)
+        return send(res, 400, { error: 'kategori, soal, dan 4 pilihan wajib diisi' });
+      const q = { id: Date.now(), subject, tense: b.tense, question: b.question, options: b.options,
+        answer: Number(b.answer) || 0, explanation: b.explanation || '',
+        level: ['SD','SMP','SMA'].includes(b.level) ? b.level : 'UMUM', source: 'manual' };
+      questions.push(q); saveData(questions);
+      return send(res, 201, q);
+    }
+    const del = p.match(/^\/api\/admin\/questions\/(\d+)$/);
+    if (del && req.method === 'DELETE') {
+      questions = questions.filter(q => q.id !== Number(del[1])); saveData(questions);
+      return send(res, 200, { ok: true });
+    }
+    if (p === '/api/admin/apikey' && req.method === 'POST') {
+      const b = await readBody(req);
+      const keys = loadKeys();
+      if (b.provider === 'gemini') keys.gemini = String(b.key || '').trim();
+      else if (b.provider === 'openai') keys.openai = String(b.key || '').trim();
+      else return send(res, 400, { error: 'provider harus gemini/openai' });
+      fs.mkdirSync(path.dirname(KEYS_FILE), { recursive: true });
+      fs.writeFileSync(KEYS_FILE, JSON.stringify(keys, null, 2));
+      return send(res, 200, { ok: true, ai: geminiKey() ? 'Gemini aktif' : openaiKey() ? 'OpenAI aktif' : 'template offline' });
+    }
+    if (p === '/api/admin/generate' && req.method === 'POST') {
+      const b = await readBody(req);
+      const subject = b.subject === 'japanese' ? 'japanese' : 'english';
+      const tense = CATEGORIES[subject].includes(b.tense) ? b.tense : CATEGORIES[subject][0];
+      const count = Math.min(20, Math.max(1, Number(b.count) || 5));
+      try {
+        const made = (await aiGenerate(tense, count, b.level, subject)) || templateGenerate(tense, count).map(q=>({...q,subject}));
+        const saved = made.map(q => ({ ...q, level: ['SD','SMP','SMA'].includes(b.level) ? b.level : 'SMP', id: Date.now() + Math.random() }));
+        questions.push(...saved); saveData(questions);
+        return send(res, 201, { added: saved.length, source: saved[0]?.source, questions: saved });
+      } catch (e) { return send(res, 500, { error: 'Generator gagal: ' + e.message }); }
+    }
+    return send(res, 404, { error: 'tidak ditemukan' });
+  }
+  send(res, 404, { error: 'tidak ditemukan' });
+});
+
+server.listen(PORT, () => {
+  console.log('');
+  console.log('🐱 Kuis Tenses Web — Kiko si Kucing Grammar');
+  console.log(`🎮 Game  : http://localhost:${PORT}`);
+  console.log(`🛠️  Admin : http://localhost:${PORT}/admin  (password: ${ADMIN_PASSWORD === 'admin123' ? 'admin123 — ganti lewat env ADMIN_PASSWORD' : 'sesuai env'})`);
+  console.log(`🤖 AI    : ${process.env.GEMINI_API_KEY ? 'Gemini aktif' : process.env.OPENAI_API_KEY ? 'OpenAI aktif' : 'template offline (isi GEMINI_API_KEY/OPENAI_API_KEY untuk AI asli)'}`);
+  console.log(`📚 Soal  : ${questions.length} soal tersimpan di data/soal.json`);
+  console.log('   Tekan Ctrl+C untuk berhenti.');
+});
