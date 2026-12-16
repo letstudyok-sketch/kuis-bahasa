@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuis Tenses — Pilih Tenses Favoritmu!</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,#8ee3ff,#fff3cf);
+ color:#2b2140;min-height:100vh;padding:18px}
+.wrap{max-width:640px;margin:0 auto}
+h1{text-align:center;font-size:38px;font-weight:900;text-shadow:3px 3px 0 #ffc93c}
+.sub{text-align:center;font-weight:700;margin:6px 0 18px}
+.card{background:#fff8ec;border:3px solid #2b2140;border-radius:24px;box-shadow:0 8px 0 #2b2140;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font-family:inherit;cursor:pointer}
+.tense{border:3px solid #2b2140;border-radius:16px;padding:14px 10px;font-weight:900;font-size:15px;
+ background:#fff;box-shadow:0 5px 0 #2b2140;text-align:left}
+.tense small{display:block;font-weight:700;opacity:.65;margin-top:3px}
+.tense:active{transform:translateY(4px);box-shadow:0 1px 0 #2b2140}
+.all{grid-column:1/-1;background:#ffc93c;text-align:center;font-size:18px}
+.opt{display:block;width:100%;border:3px solid #2b2140;border-radius:16px;padding:14px;margin-top:10px;
+ font-size:17px;font-weight:800;background:#fff;box-shadow:0 5px 0 #2b2140;text-align:left}
+.opt.right{background:#3ecf6e;color:#fff}.opt.wrong{background:#ff5757;color:#fff}
+.meta{display:flex;justify-content:space-between;font-weight:900;margin-bottom:10px}
+.q{font-size:24px;font-weight:900;line-height:1.35;margin:8px 0 6px}
+.expl{background:#e8f7ff;border:2px dashed #4da3ff;border-radius:14px;padding:12px;margin-top:14px;font-weight:600}
+.next{width:100%;margin-top:14px;border:3px solid #2b2140;border-radius:16px;padding:15px;
+ font-size:18px;font-weight:900;background:#ffc93c;box-shadow:0 6px 0 #2b2140}
+.hide{display:none}
+.levels{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.levels button{border:3px solid #2b2140;border-radius:999px;padding:9px 16px;font-weight:900;background:#fff;box-shadow:0 4px 0 #2b2140}
+.levels button.on{background:#ff5d8f;color:#fff}
+
+.nav{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.nav a{border:3px solid #2b2140;border-radius:999px;padding:10px 22px;font-weight:900;
+ background:#2b2140;color:#ffc93c;text-decoration:none;box-shadow:0 4px 0 rgba(43,33,64,.4);font-size:16px}
+.nav a.game{background:#fff;color:#2b2140}
+.sun{position:fixed;top:16px;right:16px;width:70px;height:70px;border-radius:50%;z-index:0;
+ background:radial-gradient(circle,#ffe873,#ffb703);box-shadow:0 0 0 10px rgba(255,201,60,.35),0 0 45px rgba(255,183,3,.8);
+ animation:sunspin 14s linear infinite}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+.cloud{position:fixed;background:#fff;border-radius:999px;opacity:.85;z-index:0;pointer-events:none;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:160%;left:12%;top:-85%}
+.cloud::after{width:40%;height:120%;right:10%;top:-60%}
+@keyframes drift{from{transform:translateX(-25vw)}to{transform:translateX(115vw)}}
+.wrap{position:relative;z-index:2}
+.card{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.94) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.hero{display:flex;align-items:flex-end;gap:8px;margin-bottom:14px}
+.mascot-box{flex:0 0 132px;text-align:center}
+#mascot{width:132px;height:auto;overflow:visible}
+#mascot .body-all{animation:idle 2.2s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes idle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-5px) scaleY(1.02)}}
+#mascot .arm-r{transform-origin:118px 118px;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-32deg)}}
+#mascot .tail{transform-origin:34px 158px;animation:wag 1.1s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(13deg)}}
+#mascot .eye{transform-origin:center;transform-box:fill-box;animation:blink 3.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+#mascot .cap{transform-origin:80px 34px;animation:capbob 2.2s ease-in-out infinite}
+@keyframes capbob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+.mascot-box.happy #mascot .body-all{animation:jump .55s ease-in-out 3}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-4deg)}70%{transform:translateY(-8px) rotate(4deg)}}
+.mascot-box.sad #mascot .body-all{animation:shake .45s ease-in-out 2}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-5deg)}75%{transform:translateX(7px) rotate(5deg)}}
+.name-tag{display:inline-block;background:#ff5d8f;color:#fff;font-weight:900;font-size:12px;
+ padding:3px 12px;border-radius:999px;border:2px solid #2b2140;transform:rotate(-2deg)}
+.bubble{flex:1;background:#fff;border:3px solid #2b2140;border-radius:20px;padding:13px 15px;
+ font-weight:700;font-size:16px;line-height:1.45;box-shadow:4px 4px 0 rgba(43,33,64,.18)}
+.tense{transition:transform .12s}.tense:hover{transform:translateY(-3px) rotate(-1deg)}
+.opt{transition:transform .12s}.opt:hover{transform:translateX(4px)}
+.confetti{position:fixed;top:-14px;z-index:50;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+.brand{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 4px}
+.brand img{width:92px;height:92px;border-radius:50%;border:3px solid #2b2140;background:#fff;
+ box-shadow:0 4px 0 rgba(43,33,64,.35);animation:logobob 3s ease-in-out infinite}
+@keyframes logobob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.brand .bt{text-align:left}
+.brand .bt b{font-size:clamp(24px,6vw,38px);letter-spacing:.5px}
+.brand .bt span{display:block;font-weight:800;color:#b8326b;font-size:clamp(13px,3.4vw,17px)}
+.foot{text-align:center;font-weight:700;opacity:.75;margin:18px 0 6px;font-size:14px}
+
+.auth input{width:100%;padding:13px;margin:7px 0;border:3px solid #2b2140;border-radius:14px;
+ font-size:16px;box-sizing:border-box}
+.auth .row{display:flex;gap:10px}.auth .row button{flex:1}
+#authMsg{font-weight:800;color:#b8326b;min-height:22px}
+.hide{display:none!important}
+</style></head><body><div class="sun"></div><div class="cloud" style="top:60px;width:120px;height:34px;animation-duration:55s"></div><div class="cloud" style="top:150px;width:90px;height:26px;animation-duration:75s"></div><div class="wrap">
+<div class="brand"><img src="/logo-lso.png" alt="Logo Let's StudyOk">
+  <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
+  <h1>🐱 KUIS BAHASA</h1>
+<div class="nav"><a class="game" href="/">🎮 Game</a><a href="/admin">🛠️ ADMIN — Masukkan Soal</a></div><div class="levels" id="subjectBar">
+    <button data-subject="english" class="on">🇬🇧 Bahasa Inggris — Tenses</button>
+    <button data-subject="japanese">🇯🇵 Bahasa Jepang</button>
+  </div>
+  <p class="sub" id="subText">Pilih mau latihan tenses yang mana?</p>
+
+<div class="hero"><div class="mascot-box" id="mascotBox"><svg id="mascot" viewBox="0 0 160 190" aria-label="Kiko si Kucing Grammar">
+    <g class="body-all">
+      <path class="tail" d="M38 162 Q4 158 10 124 Q13 106 28 104" fill="none" stroke="#f59e42" stroke-width="13" stroke-linecap="round"/>
+      <path class="tail" d="M38 162 Q4 158 10 124" fill="none" stroke="#d97c26" stroke-width="13" stroke-linecap="round" stroke-dasharray="4 16"/>
+      <ellipse cx="58" cy="176" rx="17" ry="9" fill="#f59e42" stroke="#2b2140" stroke-width="3"/>
+      <ellipse cx="104" cy="176" rx="17" ry="9" fill="#f59e42" stroke="#2b2140" stroke-width="3"/>
+      <ellipse cx="80" cy="140" rx="42" ry="40" fill="#ffb35c" stroke="#2b2140" stroke-width="3.5"/>
+      <ellipse cx="80" cy="150" rx="24" ry="26" fill="#fff3df"/>
+      <path d="M44 128 Q26 140 30 156" fill="none" stroke="#f59e42" stroke-width="14" stroke-linecap="round"/>
+      <g class="arm-r"><path d="M116 126 Q138 112 140 92" fill="none" stroke="#f59e42" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="141" cy="88" r="10" fill="#ffb35c" stroke="#2b2140" stroke-width="3"/></g>
+      <path d="M46 52 L38 18 L70 34 Z" fill="#ffb35c" stroke="#2b2140" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M114 52 L122 18 L90 34 Z" fill="#ffb35c" stroke="#2b2140" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M48 44 L44 28 L60 36 Z" fill="#ff9db8"/>
+      <path d="M112 44 L116 28 L100 36 Z" fill="#ff9db8"/>
+      <circle cx="80" cy="72" r="44" fill="#ffb35c" stroke="#2b2140" stroke-width="3.5"/>
+      <path d="M62 34 q4 8 0 14 M80 30 q0 9 0 15 M98 34 q-4 8 0 14" stroke="#d97c26" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g class="cap">
+        <polygon points="80,8 122,24 80,40 38,24" fill="#2b2140"/>
+        <path d="M62 31 v12 q18 10 36 0 v-12 l-18 7 z" fill="#453a63"/>
+        <line x1="122" y1="24" x2="122" y2="46" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="122" cy="50" r="5" fill="#ffc93c" stroke="#2b2140" stroke-width="2"/>
+      </g>
+      <g class="eye"><circle cx="62" cy="72" r="6.5" fill="#2b2140"/><circle cx="64.5" cy="69.5" r="2.2" fill="#fff"/></g>
+      <g class="eye"><circle cx="98" cy="72" r="6.5" fill="#2b2140"/><circle cx="100.5" cy="69.5" r="2.2" fill="#fff"/></g>
+      <ellipse cx="48" cy="88" rx="9" ry="6" fill="#ff9db8" opacity=".85"/>
+      <ellipse cx="112" cy="88" rx="9" ry="6" fill="#ff9db8" opacity=".85"/>
+      <path d="M75 84 q5 -4 10 0 q-2 6 -5 6 q-3 0 -5 -6" fill="#ff5d8f" stroke="#2b2140" stroke-width="2"/>
+      <path class="mouth" d="M80 92 q0 7 -9 7 M80 92 q0 7 9 7" fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round"/>
+      <path d="M28 82 h20 M30 94 l19 -4 M132 82 h-20 M130 94 l-19 -4" stroke="#2b2140" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      <rect x="58" y="128" width="44" height="30" rx="5" fill="#17bebb" stroke="#2b2140" stroke-width="3" transform="rotate(-4 80 143)"/>
+      <text x="80" y="149" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" transform="rotate(-4 80 143)">ABC</text>
+    </g>
+  </svg><div class="name-tag">KIKO 🐱</div></div><div class="bubble" id="bubble">Halo! Aku <b>Kiko si Kucing Grammar</b> 😺 Pilih jenjang dan tenses-nya, lalu kita bertarung!</div></div><div class="card auth" id="authCard">
+  <h2 style="margin:4px 0">👋 Daftar / Login Dulu Yuk!</h2>
+  <p style="margin:4px 0">Biar tercatat sebagai member LSO dan bisa main lawan Kiko 🐱</p>
+  <input id="authName" placeholder="Nama kamu (untuk daftar)">
+  <input id="authEmail" type="email" placeholder="Email">
+  <input id="authPass" type="password" placeholder="Password (min. 6 karakter)">
+  <p id="authMsg"></p>
+  <div class="row"><button class="big" onclick="auth('register')">📝 Daftar</button>
+  <button class="big alt" onclick="auth('login')">🔑 Login</button></div>
+</div>
+<div class="card hide" id="menu">
+  <div class="levels" id="levelBar">
+    <button data-level="all" class="on">🌈 Semua</button>
+    <button data-level="SD">🎒 SD</button>
+    <button data-level="SMP">📘 SMP</button>
+    <button data-level="SMA">🎓 SMA</button>
+  </div>
+  <div class="grid" id="tenseGrid">Memuat…</div>
+</div>
+
+<div class="card hide" id="quiz">
+  <div class="meta"><span id="prog"></span><span id="score"></span></div>
+  <div id="tenseName" style="font-weight:900;color:#ff5d8f"></div>
+  <div class="q" id="question"></div>
+  <div id="options"></div>
+  <div class="expl hide" id="expl"></div>
+  <button class="next hide" id="nextBtn">Soal Berikutnya ➜</button>
+</div>
+
+<div class="card hide" id="result" style="text-align:center">
+  <div style="font-size:52px">🏆</div>
+  <h2 id="resultTitle"></h2><p id="resultText" style="font-weight:700;margin:8px 0"></p>
+  <button class="next" onclick="location.reload()">Pilih Tenses Lain</button>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let qs=[],qi=0,score=0,answered=false,level='all',subject='english';
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+let AC=null;
+function beep(f,d=.15,type='sine',delay=0,vol=.12){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}
+}
+const sndClick=()=>beep(660,.07,'triangle',0,.08);
+const sndRight=()=>{beep(784,.14,'triangle');beep(988,.14,'triangle',.1);beep(1319,.22,'triangle',.2);};
+const sndWrong=()=>{beep(220,.25,'sawtooth',0,.07);beep(165,.35,'sawtooth',.16,.07);};
+const sndFanfare=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',i*.13,.13));};
+document.addEventListener('click',e=>{if(e.target.closest('button'))sndClick();});
+
+function confetti(n){const cols=['#ff5d8f','#ffc93c','#17bebb','#7c5cff','#3ecf6e','#4da3ff'];
+ for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';
+  const sz=7+Math.random()*8;d.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz*1.4}px;`+
+  `background:${cols[i%cols.length]};animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3400);}}
+
+function loadMenu(){
+  fetch('/api/tenses?subject='+subject+'&level='+level).then(r=>r.json()).then(list=>{
+    const total=list.reduce((a,t)=>a+t.count,0);
+    $('tenseGrid').innerHTML =
+      `<button class="tense all" onclick="play('all')">${subject==='japanese'?'🎲 SEMUA KATEGORI':'🎲 SEMUA TENSES'}<small>${total} soal campuran</small></button>` +
+      list.map(t=>`<button class="tense" onclick="play('${t.name}')">${t.name}<small>${t.count} soal</small></button>`).join('');
+  });
+}
+$('subjectBar').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  subject=b.dataset.subject;
+  document.querySelectorAll('#subjectBar button').forEach(x=>x.classList.toggle('on',x===b));
+  $('subText').textContent=subject==='japanese'
+    ?'Pilih mau latihan bahasa Jepang yang mana?':'Pilih mau latihan tenses yang mana?';
+  $('bubble').innerHTML=subject==='japanese'
+    ?'🇯🇵 <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!'
+    :'Halo! Aku <b>Kiko si Kucing Grammar</b> 😺 Pilih jenjang dan tenses-nya, lalu kita bertarung!';
+  loadMenu();
+});
+$('levelBar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  level=b.dataset.level;
+  document.querySelectorAll('#levelBar button').forEach(x=>x.classList.toggle('on',x===b));
+  loadMenu();
+});
+loadMenu();
+
+async function play(tense){
+  const resp=await fetch('/api/questions?subject='+subject+'&level='+level+'&tense='+encodeURIComponent(tense),
+    {headers:{'x-user-token':localStorage.getItem('lsoToken')||''}});
+  if(resp.status===401){logout();return;}
+  qs=shuffle(await resp.json());
+  if(!qs.length){alert('Belum ada soal untuk tense ini. Tambahkan lewat halaman admin ya!');return;}
+  qi=0;score=0;
+  $('menu').classList.add('hide');$('quiz').classList.remove('hide');
+  show();
+}
+function show(){
+  answered=false;
+  const q=qs[qi];
+  $('prog').textContent=`Soal ${qi+1}/${qs.length}`;
+  $('score').textContent=`⭐ ${score}`;
+  $('tenseName').textContent=q.tense;
+  $('question').textContent=q.question;
+  $('expl').classList.add('hide');$('nextBtn').classList.add('hide');
+  $('options').innerHTML=q.options.map((o,i)=>
+    `<button class="opt" onclick="answer(${i},this)">${'ABCD'[i]}. ${o}</button>`).join('');
+}
+function answer(i,btn){
+  if(answered)return;answered=true;
+  const q=qs[qi],opts=document.querySelectorAll('.opt');
+  opts[q.answer].classList.add('right');
+  const box=$('mascotBox');box.classList.remove('happy','sad');void box.offsetWidth;
+  if(i===q.answer){score+=100;box.classList.add('happy');confetti(36);sndRight();
+    $('bubble').innerHTML='🎉 <b>Benar!</b> Kiko melompat kegirangan!';}
+  else{btn.classList.add('wrong');box.classList.add('sad');sndWrong();
+    $('bubble').innerHTML='😿 <b>Yah, belum tepat.</b> Baca pembahasannya ya!';}
+  $('score').textContent=`⭐ ${score}`;
+  $('expl').innerHTML=(i===q.answer?'✅ <b>Benar!</b> ':'❌ <b>Belum tepat.</b> ')+(q.explanation||'');
+  $('expl').classList.remove('hide');
+  $('nextBtn').textContent=qi+1<qs.length?'Soal Berikutnya ➜':'Lihat Hasil 🏆';
+  $('nextBtn').classList.remove('hide');
+}
+$('nextBtn').onclick=()=>{
+  qi++;
+  if(qi<qs.length)show();
+  else{
+    $('quiz').classList.add('hide');$('result').classList.remove('hide');
+    sndFanfare();confetti(70);$('resultTitle').textContent=score>=qs.length*80?'Luar biasa! Kiko angkat topi 🎓':'Bagus, terus latihan ya! 💪';
+    $('resultText').textContent=`Skor akhir: ${score} dari ${qs.length*100} poin (${qs.length} soal)`;
+  }
+};
+async function auth(mode){
+  const r=await fetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:document.getElementById('authName').value,
+      email:document.getElementById('authEmail').value,
+      password:document.getElementById('authPass').value})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){document.getElementById('authMsg').textContent='❌ '+(j.error||'gagal, coba lagi');return;}
+  localStorage.setItem('lsoToken',j.token);localStorage.setItem('lsoName',j.name);
+  showMenu();
+}
+function showMenu(){
+  document.getElementById('authCard').classList.add('hide');
+  document.getElementById('menu').classList.remove('hide');
+  document.getElementById('bubble').innerHTML='Halo <b>'+(localStorage.getItem('lsoName')||'Sahabat Belajar')+
+    '</b>! 😺 Pilih jenjang dan tenses-nya, lalu kita bertarung! '+
+    '<a href="#" onclick="logout();return false">Keluar</a>';
+}
+function logout(){localStorage.removeItem('lsoToken');
+  document.getElementById('menu').classList.add('hide');
+  document.getElementById('authCard').classList.remove('hide');}
+if(localStorage.getItem('lsoToken'))showMenu();
+</script><p class="foot"><a href="/">🏠 Web LSO</a> • Kuis Bahasa by <b>Let's StudyOk (LSO)</b> — Sahabat Belajar 📚<br>#The first step to a better life</p></body></html>
