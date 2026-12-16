@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
-const DATA_FILE = path.join(__dirname, 'data', 'soal.json');
-const KEYS_FILE = path.join(__dirname, 'data', 'keys.json');
+const DATA_FILE = process.env.VERCEL ? '/tmp/soal.json' : path.join(__dirname, 'data', 'soal.json');
+const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, 'data', 'keys.json');
 function loadKeys(){ try{return JSON.parse(fs.readFileSync(KEYS_FILE,'utf8'));}catch{return{};} }
 function geminiKey(){ return process.env.GEMINI_API_KEY || loadKeys().gemini || ''; }
 function openaiKey(){ return process.env.OPENAI_API_KEY || loadKeys().openai || ''; }
@@ -130,7 +130,7 @@ async function aiGenerate(tense, count, level, subject) {
     answer: Number(q.answer) || 0, explanation: String(q.explanation || ''), source: 'ai' }));
 }
 
-const server = http.createServer(async (req, res) => {
+export const handler = async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
 
@@ -206,9 +206,10 @@ const server = http.createServer(async (req, res) => {
     return send(res, 404, { error: 'tidak ditemukan' });
   }
   send(res, 404, { error: 'tidak ditemukan' });
-});
-
-server.listen(PORT, () => {
+};
+const server = http.createServer(handler);
+export default handler;
+if (!process.env.VERCEL) server.listen(PORT, () => {
   console.log('');
   console.log('🐱 Kuis Tenses Web — Kiko si Kucing Grammar');
   console.log(`🎮 Game  : http://localhost:${PORT}`);
