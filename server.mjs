@@ -167,6 +167,39 @@ export const handler = async (req, res) => {
       (e, d) => e ? send(res, 404, 'logo tidak ditemukan', 'text/plain')
         : (res.writeHead(200, { 'Content-Type': 'image/png' }), res.end(d)));
   }
+  // ---- Member: daftar/login email+password ----
+  const USERS_FILE = process.env.VERCEL ? '/tmp/users.json' : path.join(__dirname,'data','users.json');
+  const loadUsers=()=>{try{return JSON.parse(fs.readFileSync(USERS_FILE,'utf8'));}catch{return[];}};
+  const saveUsers=u=>{fs.mkdirSync(path.dirname(USERS_FILE),{recursive:true});
+    fs.writeFileSync(USERS_FILE,JSON.stringify(u,null,1));};
+  const userHash=(email,pw)=>crypto.createHash('sha256').update(email+':'+pw).digest('hex');
+  if ((p==='/api/register'||p==='/api/login') && req.method==='POST') {
+    const b=await readBody(req);
+    const email=String(b.email||'').trim().toLowerCase();
+    const name=String(b.name||'').trim();
+    const pw=String(b.password||'');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+      return send(res,400,{error:'format email tidak valid'});
+    if(pw.length<6) return send(res,400,{error:'password minimal 6 karakter'});
+    const users=loadUsers();
+    let u=users.find(x=>x.email===email);
+    if(p==='/api/register'){
+      if(u) return send(res,400,{error:'email sudah terdaftar, silakan login'});
+      if(!name) return send(res,400,{error:'nama wajib diisi'});
+      u={name,email,hash:userHash(email,pw),joined:new Date().toISOString(),
+         lastVisit:new Date().toISOString(),visits:1,token:crypto.randomUUID()};
+      users.push(u);
+    } else {
+      if(!u||u.hash!==userHash(email,pw))
+        return send(res,401,{error:'email atau password salah'});
+      u.lastVisit=new Date().toISOString(); u.visits=(u.visits||0)+1;
+      u.token=crypto.randomUUID();
+    }
+    saveUsers(users);
+    return send(res,200,{token:u.token,name:u.name,email:u.email});
+  }
+  const memberOk=()=>{const t=req.headers['x-user-token'];
+    return t && loadUsers().some(u=>u.token===t);};
   // API publik: daftar tense + soal untuk main
   if (p === '/api/tenses') {
     const subject = url.searchParams.get('subject') === 'japanese' ? 'japanese' : 'english';
@@ -176,6 +209,7 @@ export const handler = async (req, res) => {
       ({ name: t, count: pool.filter(q => q.tense === t).length })));
   }
   if (p === '/api/questions' && req.method === 'GET') {
+    if (!memberOk()) return send(res, 401, { error: 'daftar/login dulu untuk main' });
     const tense = url.searchParams.get('tense');
     const subject = url.searchParams.get('subject') === 'japanese' ? 'japanese' : 'english';
     let list = forLevel(questions.filter(q => (q.subject || 'english') === subject),
@@ -196,6 +230,11 @@ export const handler = async (req, res) => {
   }
   if (p.startsWith('/api/admin/')) {
     if (!isAdmin(req)) return send(res, 401, { error: 'password admin salah' });
+    if (p === '/api/admin/members' && req.method === 'GET') {
+      const users=loadUsers().map(({name,email,joined,lastVisit,visits})=>
+        ({name,email,joined,lastVisit,visits}));
+      return send(res, 200, users);
+    }
     if (p === '/api/admin/change-password' && req.method === 'POST') {
       const b = await readBody(req);
       if (!b.newPassword || String(b.newPassword).length < 6)
