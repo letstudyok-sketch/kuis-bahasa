@@ -1,0 +1,402 @@
+[
+  {
+    "id": 9000,
+    "subject": "japanese",
+    "tense": "Hiragana",
+    "question": "Huruf あ dibaca…",
+    "options": [
+      "a",
+      "i",
+      "u",
+      "e"
+    ],
+    "answer": 0,
+    "explanation": "あ = a. Bayangkan apel 🍎.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9001,
+    "subject": "japanese",
+    "tense": "Hiragana",
+    "question": "Huruf し dibaca…",
+    "options": [
+      "sa",
+      "shi",
+      "su",
+      "se"
+    ],
+    "answer": 1,
+    "explanation": "し = shi, bentuknya seperti kail pancing 🎣.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9002,
+    "subject": "japanese",
+    "tense": "Hiragana",
+    "question": "Huruf つ dibaca…",
+    "options": [
+      "ta",
+      "chi",
+      "tsu",
+      "te"
+    ],
+    "answer": 2,
+    "explanation": "つ = tsu.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9003,
+    "subject": "japanese",
+    "tense": "Hiragana",
+    "question": "Huruf ね dibaca…",
+    "options": [
+      "ne",
+      "no",
+      "na",
+      "ni"
+    ],
+    "answer": 0,
+    "explanation": "ね = ne, seperti kucing (neko) melingkar 🐱.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9004,
+    "subject": "japanese",
+    "tense": "Hiragana",
+    "question": "Huruf ゆ dibaca…",
+    "options": [
+      "ya",
+      "yu",
+      "yo",
+      "wa"
+    ],
+    "answer": 1,
+    "explanation": "ゆ = yu, seperti ikan berenang.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9005,
+    "subject": "japanese",
+    "tense": "Hiragana",
+    "question": "Huruf ら dibaca…",
+    "options": [
+      "ra",
+      "ri",
+      "ru",
+      "re"
+    ],
+    "answer": 0,
+    "explanation": "ら = ra.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9006,
+    "subject": "japanese",
+    "tense": "Katakana",
+    "question": "Huruf ア dibaca…",
+    "options": [
+      "a",
+      "i",
+      "u",
+      "e"
+    ],
+    "answer": 0,
+    "explanation": "ア = a dalam katakana.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9007,
+    "subject": "japanese",
+    "tense": "Katakana",
+    "question": "Huruf カ dibaca…",
+    "options": [
+      "ka",
+      "ki",
+      "ku",
+      "ke"
+    ],
+    "answer": 0,
+    "explanation": "カ = ka, seperti pisau memotong.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9008,
+    "subject": "japanese",
+    "tense": "Katakana",
+    "question": "Huruf ス dibaca…",
+    "options": [
+      "sa",
+      "shi",
+      "su",
+      "se"
+    ],
+    "answer": 2,
+    "explanation": "ス = su.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9009,
+    "subject": "japanese",
+    "tense": "Katakana",
+    "question": "Huruf ト dibaca…",
+    "options": [
+      "ta",
+      "chi",
+      "tsu",
+      "to"
+    ],
+    "answer": 3,
+    "explanation": "ト = to.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9010,
+    "subject": "japanese",
+    "tense": "Katakana",
+    "question": "Huruf ン dibaca…",
+    "options": [
+      "n",
+      "so",
+      "shi",
+      "tsu"
+    ],
+    "answer": 0,
+    "explanation": "ン = n, satu goresan miring.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9011,
+    "subject": "japanese",
+    "tense": "Kosakata",
+    "question": "「ねこ」(neko) artinya…",
+    "options": [
+      "anjing",
+      "kucing",
+      "burung",
+      "ikan"
+    ],
+    "answer": 1,
+    "explanation": "ねこ = kucing 🐱.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9012,
+    "subject": "japanese",
+    "tense": "Kosakata",
+    "question": "「みず」(mizu) artinya…",
+    "options": [
+      "api",
+      "tanah",
+      "air",
+      "angin"
+    ],
+    "answer": 2,
+    "explanation": "みず = air 💧.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9013,
+    "subject": "japanese",
+    "tense": "Kosakata",
+    "question": "「がっこう」(gakkou) artinya…",
+    "options": [
+      "rumah",
+      "sekolah",
+      "pasar",
+      "kantor"
+    ],
+    "answer": 1,
+    "explanation": "がっこう = sekolah 🏫.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9014,
+    "subject": "japanese",
+    "tense": "Kosakata",
+    "question": "「ありがとう」(arigatou) artinya…",
+    "options": [
+      "selamat pagi",
+      "maaf",
+      "terima kasih",
+      "sampai jumpa"
+    ],
+    "answer": 2,
+    "explanation": "ありがとう = terima kasih 🙏.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9015,
+    "subject": "japanese",
+    "tense": "Kosakata",
+    "question": "「すし」(sushi) adalah…",
+    "options": [
+      "minuman",
+      "makanan Jepang",
+      "bunga",
+      "gunung"
+    ],
+    "answer": 1,
+    "explanation": "すし = sushi 🍣.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9016,
+    "subject": "japanese",
+    "tense": "Kosakata",
+    "question": "「ともだち」(tomodachi) artinya…",
+    "options": [
+      "guru",
+      "teman",
+      "keluarga",
+      "tetangga"
+    ],
+    "answer": 1,
+    "explanation": "ともだち = teman.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9017,
+    "subject": "japanese",
+    "tense": "Partikel",
+    "question": "わたし ___ バユ です。(Saya adalah Bayu)",
+    "options": [
+      "は",
+      "を",
+      "に",
+      "へ"
+    ],
+    "answer": 0,
+    "explanation": "は (wa) menandai topik: watashi wa Bayu desu.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9018,
+    "subject": "japanese",
+    "tense": "Partikel",
+    "question": "すし ___ すき です。(Saya suka sushi)",
+    "options": [
+      "は",
+      "が",
+      "を",
+      "で"
+    ],
+    "answer": 1,
+    "explanation": "が menandai yang disukai: sushi ga suki desu.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9019,
+    "subject": "japanese",
+    "tense": "Partikel",
+    "question": "ほん ___ よみます。(Membaca buku)",
+    "options": [
+      "は",
+      "が",
+      "を",
+      "に"
+    ],
+    "answer": 2,
+    "explanation": "を (o) menandai objek: hon o yomimasu.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9020,
+    "subject": "japanese",
+    "tense": "Partikel",
+    "question": "がっこう ___ いきます。(Pergi ke sekolah)",
+    "options": [
+      "を",
+      "で",
+      "へ",
+      "が"
+    ],
+    "answer": 2,
+    "explanation": "へ (e) menunjukkan arah tujuan.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9021,
+    "subject": "japanese",
+    "tense": "Kalimat Dasar",
+    "question": "「おはようございます」 artinya…",
+    "options": [
+      "selamat malam",
+      "selamat pagi",
+      "selamat tidur",
+      "permisi"
+    ],
+    "answer": 1,
+    "explanation": "おはようございます = selamat pagi ☀️.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9022,
+    "subject": "japanese",
+    "tense": "Kalimat Dasar",
+    "question": "「はじめまして」 diucapkan saat…",
+    "options": [
+      "berpisah",
+      "baru pertama bertemu",
+      "makan",
+      "tidur"
+    ],
+    "answer": 1,
+    "explanation": "はじめまして = salam perkenalan pertama.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9023,
+    "subject": "japanese",
+    "tense": "Kalimat Dasar",
+    "question": "「すみません」 artinya…",
+    "options": [
+      "terima kasih",
+      "permisi / maaf",
+      "selamat",
+      "silakan"
+    ],
+    "answer": 1,
+    "explanation": "すみません = permisi/maaf.",
+    "source": "bawaan",
+    "level": "SD"
+  },
+  {
+    "id": 9024,
+    "subject": "japanese",
+    "tense": "Kalimat Dasar",
+    "question": "「いただきます」 diucapkan…",
+    "options": [
+      "sebelum makan",
+      "sesudah makan",
+      "sebelum tidur",
+      "saat pulang"
+    ],
+    "answer": 0,
+    "explanation": "いただきます diucapkan sebelum makan 🍚.",
+    "source": "bawaan",
+    "level": "SD"
+  }
+]

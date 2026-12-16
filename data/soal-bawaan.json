@@ -1,0 +1,1382 @@
+[
+ {
+  "id": 1,
+  "tense": "Present Simple",
+  "level": "UMUM",
+  "question": "She ___ to school every day.",
+  "options": [
+   "go",
+   "goes",
+   "going",
+   "gone"
+  ],
+  "answer": 1,
+  "explanation": "Subjek <b>she</b> itu tunggal, jadi kata kerjanya ditambah <b>-es</b>: <b>goes</b>. Ada <i>every day</i> = kebiasaan = Present Simple.",
+  "source": "bawaan"
+ },
+ {
+  "id": 2,
+  "tense": "Present Simple",
+  "level": "UMUM",
+  "question": "Kalimat Present Simple yang BENAR adalah…",
+  "options": [
+   "They plays football every Sunday.",
+   "He play football every Sunday.",
+   "We play football every Sunday.",
+   "She playing football every Sunday."
+  ],
+  "answer": 2,
+  "explanation": "<b>We</b> itu jamak, kata kerjanya polos tanpa -s: <b>We play…</b> Kalau he/she/it baru ditambah -s/-es.",
+  "source": "bawaan"
+ },
+ {
+  "id": 3,
+  "tense": "Present Simple",
+  "level": "UMUM",
+  "question": "My father ___ coffee every morning.",
+  "options": [
+   "drink",
+   "drinks",
+   "drinking",
+   "drunk"
+  ],
+  "answer": 1,
+  "explanation": "<b>My father</b> = he (tunggal), jadi <b>drinks</b> pakai -s. Kebiasaan tiap pagi = Present Simple.",
+  "source": "bawaan"
+ },
+ {
+  "id": 4,
+  "tense": "Present Continuous",
+  "level": "UMUM",
+  "question": "Look! The baby ___.",
+  "options": [
+   "cry",
+   "cries",
+   "is crying",
+   "cried"
+  ],
+  "answer": 2,
+  "explanation": "Ada kata <b>Look!</b> artinya kejadian sedang berlangsung sekarang: <b>is crying</b> (is + V-ing).",
+  "source": "bawaan"
+ },
+ {
+  "id": 5,
+  "tense": "Present Continuous",
+  "level": "UMUM",
+  "question": "They ___ football now.",
+  "options": [
+   "is playing",
+   "are playing",
+   "plays",
+   "played"
+  ],
+  "answer": 1,
+  "explanation": "<b>They</b> pasangannya <b>are</b>, lalu V-ing: <b>are playing</b>. Ada <i>now</i> = sedang terjadi.",
+  "source": "bawaan"
+ },
+ {
+  "id": 6,
+  "tense": "Present Continuous",
+  "level": "UMUM",
+  "question": "\"I am studying now.\" Kalimat ini memakai tense…",
+  "options": [
+   "Present Simple",
+   "Present Continuous",
+   "Past Simple",
+   "Future Simple"
+  ],
+  "answer": 1,
+  "explanation": "Ada <b>am + studying</b> (V-ing) dan kata <i>now</i> — itu ciri khas <b>Present Continuous</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 7,
+  "tense": "Present Perfect",
+  "level": "UMUM",
+  "question": "I ___ my homework already.",
+  "options": [
+   "have finished",
+   "has finished",
+   "finish yesterday",
+   "am finish"
+  ],
+  "answer": 0,
+  "explanation": "Ada <b>already</b> (sudah) dan subjek <b>I</b> pasangannya <b>have</b> + V3: <b>have finished</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 8,
+  "tense": "Present Perfect",
+  "level": "UMUM",
+  "question": "She has lived here ___ 2020.",
+  "options": [
+   "for",
+   "since",
+   "from",
+   "at"
+  ],
+  "answer": 1,
+  "explanation": "<b>2020</b> itu titik waktu, pakainya <b>since</b>. Kalau durasi (two years) baru pakai <i>for</i>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 9,
+  "tense": "Present Perfect",
+  "level": "UMUM",
+  "question": "Kalimat Present Perfect yang BENAR adalah…",
+  "options": [
+   "He has went to the market.",
+   "He have gone to the market.",
+   "He has gone to the market.",
+   "He is gone to the market yesterday."
+  ],
+  "answer": 2,
+  "explanation": "Rumusnya <b>has + V3</b>. V3 dari <i>go</i> adalah <b>gone</b> (went itu V2, jangan ketukar!).",
+  "source": "bawaan"
+ },
+ {
+  "id": 10,
+  "tense": "Present Perfect Continuous",
+  "level": "UMUM",
+  "question": "It ___ for two hours. Jalanan sampai banjir!",
+  "options": [
+   "rains",
+   "has been raining",
+   "rain yesterday",
+   "is rain"
+  ],
+  "answer": 1,
+  "explanation": "Hujan mulai dari tadi dan <b>masih berlangsung</b> selama dua jam: <b>has been raining</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 11,
+  "tense": "Present Perfect Continuous",
+  "level": "UMUM",
+  "question": "They have been waiting ___ 7 o'clock.",
+  "options": [
+   "for",
+   "since",
+   "at",
+   "until yesterday"
+  ],
+  "answer": 1,
+  "explanation": "<b>7 o'clock</b> adalah titik waktu mulai, jadi pakai <b>since</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 12,
+  "tense": "Present Perfect Continuous",
+  "level": "UMUM",
+  "question": "She is very tired because she ___ all day.",
+  "options": [
+   "has been working",
+   "works yesterday",
+   "work",
+   "will work"
+  ],
+  "answer": 0,
+  "explanation": "Capeknya sekarang, penyebabnya aktivitas yang <b>sudah berlangsung seharian</b>: <b>has been working</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 13,
+  "tense": "Past Simple",
+  "level": "UMUM",
+  "question": "We ___ to Jambi yesterday.",
+  "options": [
+   "go",
+   "goes",
+   "went",
+   "gone"
+  ],
+  "answer": 2,
+  "explanation": "Ada <b>yesterday</b> = sudah lewat, pakai V2. V2 dari <i>go</i> adalah <b>went</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 14,
+  "tense": "Past Simple",
+  "level": "UMUM",
+  "question": "She ___ me last night.",
+  "options": [
+   "call",
+   "calls",
+   "called",
+   "calling"
+  ],
+  "answer": 2,
+  "explanation": "<b>Last night</b> = tadi malam, sudah lewat: <b>called</b> (V2).",
+  "source": "bawaan"
+ },
+ {
+  "id": 15,
+  "tense": "Past Simple",
+  "level": "UMUM",
+  "question": "Kalimat Past Simple yang BENAR adalah…",
+  "options": [
+   "I did went home.",
+   "I went home yesterday.",
+   "I go home yesterday.",
+   "I am went home."
+  ],
+  "answer": 1,
+  "explanation": "Cukup <b>went</b> saja. <i>Did went</i> itu dobel lampau — Kiko sampai geleng-geleng 😹",
+  "source": "bawaan"
+ },
+ {
+  "id": 16,
+  "tense": "Past Continuous",
+  "level": "UMUM",
+  "question": "At 8 last night, I ___ TV.",
+  "options": [
+   "watch",
+   "was watching",
+   "am watching",
+   "watches"
+  ],
+  "answer": 1,
+  "explanation": "Jam 8 tadi malam aktivitasnya <b>sedang berlangsung</b>: <b>was watching</b> (was + V-ing).",
+  "source": "bawaan"
+ },
+ {
+  "id": 17,
+  "tense": "Past Continuous",
+  "level": "UMUM",
+  "question": "While she was cooking, he ___.",
+  "options": [
+   "sleeps",
+   "is sleeping",
+   "was sleeping",
+   "sleep"
+  ],
+  "answer": 2,
+  "explanation": "Dua kejadian sama-sama sedang berlangsung di masa lalu, dua-duanya pakai <b>was + V-ing</b>: <b>was sleeping</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 18,
+  "tense": "Past Continuous",
+  "level": "UMUM",
+  "question": "They ___ when the teacher entered the class.",
+  "options": [
+   "were talking",
+   "talks",
+   "are talk",
+   "talk yesterday"
+  ],
+  "answer": 0,
+  "explanation": "<b>They</b> pasangannya <b>were</b> + V-ing: <b>were talking</b>, lalu disela guru masuk (<i>entered</i>).",
+  "source": "bawaan"
+ },
+ {
+  "id": 19,
+  "tense": "Past Perfect",
+  "level": "UMUM",
+  "question": "The train ___ before we arrived at the station.",
+  "options": [
+   "leaves",
+   "had left",
+   "will leave",
+   "is leaving"
+  ],
+  "answer": 1,
+  "explanation": "Kereta berangkat <b>lebih dulu</b> daripada kami tiba — yang lebih dulu pakai <b>had + V3</b>: <b>had left</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 20,
+  "tense": "Past Perfect",
+  "level": "UMUM",
+  "question": "After she ___ dinner, she washed the dishes.",
+  "options": [
+   "had eaten",
+   "eats",
+   "is eating",
+   "will eat"
+  ],
+  "answer": 0,
+  "explanation": "Makan dulu, baru cuci piring. Kejadian yang lebih dulu: <b>had eaten</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 21,
+  "tense": "Past Perfect",
+  "level": "UMUM",
+  "question": "Kalimat Past Perfect yang BENAR adalah…",
+  "options": [
+   "I had finished before he came.",
+   "I have finish before he came.",
+   "I had finish before he came.",
+   "I am had finished before he came."
+  ],
+  "answer": 0,
+  "explanation": "Rumusnya <b>had + V3</b>: <b>had finished</b>, dan kejadian sesudahnya Past Simple (<i>came</i>).",
+  "source": "bawaan"
+ },
+ {
+  "id": 22,
+  "tense": "Past Perfect Continuous",
+  "level": "UMUM",
+  "question": "He was so tired because he ___ for hours.",
+  "options": [
+   "had been running",
+   "runs",
+   "is run",
+   "will run"
+  ],
+  "answer": 0,
+  "explanation": "Lelah di masa lalu karena <b>sudah berlari lama sebelumnya</b>: <b>had been running</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 23,
+  "tense": "Past Perfect Continuous",
+  "level": "UMUM",
+  "question": "They had been waiting for an hour before the bus ___.",
+  "options": [
+   "comes",
+   "came",
+   "will come",
+   "coming"
+  ],
+  "answer": 1,
+  "explanation": "Menunggunya lama (had been waiting), lalu bus <b>came</b> (Past Simple) mengakhiri penantian.",
+  "source": "bawaan"
+ },
+ {
+  "id": 24,
+  "tense": "Past Perfect Continuous",
+  "level": "UMUM",
+  "question": "Rumus Past Perfect Continuous adalah…",
+  "options": [
+   "had + V3",
+   "had + been + V-ing",
+   "was + V-ing",
+   "have + been + V-ing"
+  ],
+  "answer": 1,
+  "explanation": "Ingat paketnya: <b>had + been + V-ing</b>. Ini tense terpanjang namanya, tapi rumusnya tetap setia.",
+  "source": "bawaan"
+ },
+ {
+  "id": 25,
+  "tense": "Future Simple",
+  "level": "UMUM",
+  "question": "Don't worry, I ___ you tomorrow.",
+  "options": [
+   "help yesterday",
+   "will help",
+   "helps",
+   "helping"
+  ],
+  "answer": 1,
+  "explanation": "Ada <b>tomorrow</b> dan janji menolong: <b>will help</b> (will + V1 polos).",
+  "source": "bawaan"
+ },
+ {
+  "id": 26,
+  "tense": "Future Simple",
+  "level": "UMUM",
+  "question": "She will ___ to Jakarta next week.",
+  "options": [
+   "goes",
+   "went",
+   "go",
+   "going"
+  ],
+  "answer": 2,
+  "explanation": "Setelah <b>will</b>, kata kerja harus polos V1: <b>will go</b>. Bukan goes, bukan went.",
+  "source": "bawaan"
+ },
+ {
+  "id": 27,
+  "tense": "Future Simple",
+  "level": "UMUM",
+  "question": "I promise I ___ late again.",
+  "options": [
+   "will not be",
+   "am not be",
+   "was not be",
+   "have not be"
+  ],
+  "answer": 0,
+  "explanation": "Janji untuk masa depan: <b>will not be</b>. Kiko catat janjinya ya 😼",
+  "source": "bawaan"
+ },
+ {
+  "id": 28,
+  "tense": "Future Continuous",
+  "level": "UMUM",
+  "question": "At this time tomorrow, we ___ to Japan. ✈️",
+  "options": [
+   "fly yesterday",
+   "will be flying",
+   "flies",
+   "flew"
+  ],
+  "answer": 1,
+  "explanation": "<b>At this time tomorrow</b> = jam segini besok sedang berlangsung: <b>will be flying</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 29,
+  "tense": "Future Continuous",
+  "level": "UMUM",
+  "question": "Don't call me at 9 tonight. I ___.",
+  "options": [
+   "will be sleeping",
+   "sleep yesterday",
+   "sleeps",
+   "slept"
+  ],
+  "answer": 0,
+  "explanation": "Jam 9 nanti malam aku <b>sedang</b> tidur: <b>will be sleeping</b>. Jangan diganggu, Kiko juga tidur 😴",
+  "source": "bawaan"
+ },
+ {
+  "id": 30,
+  "tense": "Future Continuous",
+  "level": "UMUM",
+  "question": "Rumus Future Continuous adalah…",
+  "options": [
+   "will + V1",
+   "will + have + V3",
+   "will + be + V-ing",
+   "will + been + V-ing"
+  ],
+  "answer": 2,
+  "explanation": "Paketnya: <b>will + be + V-ing</b>. Ada <i>be</i>-nya, ada <i>-ing</i>-nya.",
+  "source": "bawaan"
+ },
+ {
+  "id": 31,
+  "tense": "Future Perfect",
+  "level": "UMUM",
+  "question": "By next year, she ___ from university. 🎓",
+  "options": [
+   "will have graduated",
+   "graduates yesterday",
+   "is graduate",
+   "graduated tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "<b>By next year</b> = menjelang tahun depan sudah selesai: <b>will have graduated</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 32,
+  "tense": "Future Perfect",
+  "level": "UMUM",
+  "question": "By 5 p.m., I ___ this report.",
+  "options": [
+   "will have finished",
+   "finish yesterday",
+   "am finish",
+   "finished tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "Sebelum jam 5 laporan <b>sudah akan selesai</b>: <b>will have finished</b> (will + have + V3).",
+  "source": "bawaan"
+ },
+ {
+  "id": 33,
+  "tense": "Future Perfect",
+  "level": "UMUM",
+  "question": "Kalimat Future Perfect yang BENAR adalah…",
+  "options": [
+   "By tomorrow, they will have arrived.",
+   "By tomorrow, they will has arrived.",
+   "By tomorrow, they will have arrive.",
+   "By tomorrow, they arrived will."
+  ],
+  "answer": 0,
+  "explanation": "Rumusnya <b>will + have + V3</b>: <b>will have arrived</b>. Subjek apa pun tetap <i>have</i>, bukan <i>has</i>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 34,
+  "tense": "Future Perfect Continuous",
+  "level": "UMUM",
+  "question": "By June, I ___ here for five years.",
+  "options": [
+   "will have been working",
+   "work yesterday",
+   "am work",
+   "worked tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "Menjelang Juni, durasi kerjanya genap lima tahun dan masih jalan: <b>will have been working</b>. Tense terpanjang, tapi kamu bisa! 💪",
+  "source": "bawaan"
+ },
+ {
+  "id": 35,
+  "tense": "Future Perfect Continuous",
+  "level": "UMUM",
+  "question": "By 10 p.m., she ___ for three hours.",
+  "options": [
+   "will have been studying",
+   "studies yesterday",
+   "is study",
+   "studied tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "Ada <b>by 10 p.m.</b> + durasi <b>for three hours</b>: <b>will have been studying</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 36,
+  "tense": "Future Perfect Continuous",
+  "level": "UMUM",
+  "question": "Rumus Future Perfect Continuous adalah…",
+  "options": [
+   "will + have + V3",
+   "will + be + V-ing",
+   "will + have + been + V-ing",
+   "had + been + V-ing"
+  ],
+  "answer": 2,
+  "explanation": "Paket lengkap: <b>will + have + been + V-ing</b>. Empat kata, satu tense. Kiko bangga kalau kamu hafal ini! 😻",
+  "source": "bawaan"
+ },
+ {
+  "id": 37,
+  "tense": "Present Simple",
+  "level": "SD",
+  "question": "I ___ to school every day. (Aku pergi ke sekolah setiap hari)",
+  "options": [
+   "go",
+   "goes",
+   "going",
+   "went"
+  ],
+  "answer": 0,
+  "explanation": "Subjek <b>I</b> pakai kata kerja polos: <b>go</b>. Ada <i>every day</i> = kebiasaan.",
+  "source": "bawaan"
+ },
+ {
+  "id": 38,
+  "tense": "Present Simple",
+  "level": "SD",
+  "question": "The cat ___ milk every morning. 🐱",
+  "options": [
+   "drink",
+   "drinks",
+   "drinking",
+   "drank"
+  ],
+  "answer": 1,
+  "explanation": "<b>The cat</b> itu satu (seperti he/she), jadi pakai <b>drinks</b> dengan -s.",
+  "source": "bawaan"
+ },
+ {
+  "id": 39,
+  "tense": "Present Simple",
+  "level": "SD",
+  "question": "They ___ football on Sundays. ⚽",
+  "options": [
+   "plays",
+   "play",
+   "playing",
+   "played"
+  ],
+  "answer": 1,
+  "explanation": "<b>They</b> itu banyak, kata kerjanya polos: <b>play</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 40,
+  "tense": "Present Simple",
+  "level": "SD",
+  "question": "He ___ his teeth every night. 🪥",
+  "options": [
+   "brush",
+   "brushes",
+   "brushing",
+   "brushed"
+  ],
+  "answer": 1,
+  "explanation": "<b>He</b> tunggal dan kata <i>brush</i> berakhiran -sh, jadi ditambah <b>-es</b>: <b>brushes</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 41,
+  "tense": "Present Continuous",
+  "level": "SD",
+  "question": "I ___ a book now. 📖 (Aku sedang membaca buku sekarang)",
+  "options": [
+   "read",
+   "am reading",
+   "reads",
+   "read yesterday"
+  ],
+  "answer": 1,
+  "explanation": "Ada <b>now</b> = sedang terjadi. Pasangan <b>I</b> adalah <b>am</b> + V-ing: <b>am reading</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 42,
+  "tense": "Present Continuous",
+  "level": "SD",
+  "question": "She ___ a song now. 🎤",
+  "options": [
+   "is singing",
+   "sing",
+   "sings",
+   "sang"
+  ],
+  "answer": 0,
+  "explanation": "Sedang menyanyi sekarang: <b>is singing</b> (is + V-ing).",
+  "source": "bawaan"
+ },
+ {
+  "id": 43,
+  "tense": "Present Continuous",
+  "level": "SD",
+  "question": "We ___ in the garden now. 🌻",
+  "options": [
+   "is playing",
+   "are playing",
+   "plays",
+   "played"
+  ],
+  "answer": 1,
+  "explanation": "<b>We</b> pasangannya <b>are</b>: <b>are playing</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 44,
+  "tense": "Present Continuous",
+  "level": "SD",
+  "question": "Look! The dog ___. 🐶",
+  "options": [
+   "run",
+   "runs",
+   "is running",
+   "ran"
+  ],
+  "answer": 2,
+  "explanation": "Ada <b>Look!</b> artinya sedang terjadi sekarang: <b>is running</b>. Huruf n-nya dobel ya!",
+  "source": "bawaan"
+ },
+ {
+  "id": 45,
+  "tense": "Past Simple",
+  "level": "SD",
+  "question": "I ___ fried rice yesterday. 🍚 (Aku makan nasi goreng kemarin)",
+  "options": [
+   "eat",
+   "eats",
+   "ate",
+   "eating"
+  ],
+  "answer": 2,
+  "explanation": "Ada <b>yesterday</b> = kemarin, pakai bentuk lampau. Lampau dari <i>eat</i> adalah <b>ate</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 46,
+  "tense": "Past Simple",
+  "level": "SD",
+  "question": "She ___ to school yesterday.",
+  "options": [
+   "go",
+   "goes",
+   "went",
+   "going"
+  ],
+  "answer": 2,
+  "explanation": "Kemarin sudah lewat, jadi <b>went</b> (lampau dari go).",
+  "source": "bawaan"
+ },
+ {
+  "id": 47,
+  "tense": "Past Simple",
+  "level": "SD",
+  "question": "We ___ happy yesterday. 😊",
+  "options": [
+   "is",
+   "are",
+   "were",
+   "am"
+  ],
+  "answer": 2,
+  "explanation": "<b>We</b> + kemarin (lampau) pasangannya <b>were</b>. Kalau sekarang baru <i>are</i>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 48,
+  "tense": "Past Simple",
+  "level": "SD",
+  "question": "They ___ TV last night. 📺",
+  "options": [
+   "watch",
+   "watches",
+   "watched",
+   "watching"
+  ],
+  "answer": 2,
+  "explanation": "<b>Last night</b> = tadi malam, sudah lewat: <b>watched</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 49,
+  "tense": "Future Simple",
+  "level": "SD",
+  "question": "I ___ help you tomorrow. (Aku akan membantumu besok)",
+  "options": [
+   "will",
+   "am",
+   "was",
+   "did"
+  ],
+  "answer": 0,
+  "explanation": "<b>Tomorrow</b> = besok, pakai <b>will</b> untuk masa depan.",
+  "source": "bawaan"
+ },
+ {
+  "id": 50,
+  "tense": "Future Simple",
+  "level": "SD",
+  "question": "She will ___ a cake tomorrow. 🎂",
+  "options": [
+   "makes",
+   "made",
+   "make",
+   "making"
+  ],
+  "answer": 2,
+  "explanation": "Setelah <b>will</b>, kata kerja harus polos: <b>will make</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 51,
+  "tense": "Future Simple",
+  "level": "SD",
+  "question": "We ___ to the zoo tomorrow. 🦁",
+  "options": [
+   "will go",
+   "goes yesterday",
+   "went",
+   "going yesterday"
+  ],
+  "answer": 0,
+  "explanation": "Besok ke kebun binatang: <b>will go</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 52,
+  "tense": "Future Simple",
+  "level": "SD",
+  "question": "He will ___ football tomorrow. ⚽",
+  "options": [
+   "plays",
+   "played",
+   "playing",
+   "play"
+  ],
+  "answer": 3,
+  "explanation": "Setelah <b>will</b> selalu kata kerja polos: <b>will play</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 53,
+  "tense": "Present Simple",
+  "level": "SMP",
+  "question": "Water ___ at 100 degrees Celsius. 💧",
+  "options": [
+   "boil",
+   "boils",
+   "boiling",
+   "boiled"
+  ],
+  "answer": 1,
+  "explanation": "Fakta alam memakai Present Simple, dan <b>water</b> tunggal jadi <b>boils</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 54,
+  "tense": "Present Simple",
+  "level": "SMP",
+  "question": "Does she ___ English at school?",
+  "options": [
+   "speaks",
+   "speak",
+   "speaking",
+   "spoke"
+  ],
+  "answer": 1,
+  "explanation": "Sudah ada <b>does</b>, kata kerjanya kembali polos: <b>Does she speak…?</b> -s-nya pindah ke does.",
+  "source": "bawaan"
+ },
+ {
+  "id": 55,
+  "tense": "Present Continuous",
+  "level": "SMP",
+  "question": "Please be quiet. The baby ___. 👶",
+  "options": [
+   "sleeps",
+   "is sleeping",
+   "sleep",
+   "slept"
+  ],
+  "answer": 1,
+  "explanation": "Diminta diam karena bayinya <b>sedang</b> tidur sekarang: <b>is sleeping</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 56,
+  "tense": "Present Continuous",
+  "level": "SMP",
+  "question": "What ___ you doing right now?",
+  "options": [
+   "is",
+   "am",
+   "are",
+   "do"
+  ],
+  "answer": 2,
+  "explanation": "<b>You</b> pasangannya <b>are</b>: <b>What are you doing?</b>",
+  "source": "bawaan"
+ },
+ {
+  "id": 57,
+  "tense": "Present Perfect",
+  "level": "SMP",
+  "question": "Have you ever ___ to Bali? 🏝️",
+  "options": [
+   "go",
+   "went",
+   "been",
+   "goes"
+  ],
+  "answer": 2,
+  "explanation": "Pengalaman hidup pakai <b>have + V3</b>, dan untuk 'pernah pergi' dipakai <b>been</b>: <b>Have you ever been…?</b>",
+  "source": "bawaan"
+ },
+ {
+  "id": 58,
+  "tense": "Present Perfect",
+  "level": "SMP",
+  "question": "I have just ___ my lunch. 🍱",
+  "options": [
+   "eat",
+   "ate",
+   "eaten",
+   "eating"
+  ],
+  "answer": 2,
+  "explanation": "Ada <b>just</b> (baru saja) + have, jadi V3: <b>have just eaten</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 59,
+  "tense": "Past Simple",
+  "level": "SMP",
+  "question": "Did you ___ the movie last night? 🎬",
+  "options": [
+   "watched",
+   "watch",
+   "watches",
+   "watching"
+  ],
+  "answer": 1,
+  "explanation": "Sudah ada <b>did</b> sebagai penanda lampau, kata kerjanya polos: <b>Did you watch…?</b>",
+  "source": "bawaan"
+ },
+ {
+  "id": 60,
+  "tense": "Past Simple",
+  "level": "SMP",
+  "question": "She ___ her bag at school yesterday. 🎒",
+  "options": [
+   "lose",
+   "loses",
+   "lost",
+   "losing"
+  ],
+  "answer": 2,
+  "explanation": "Kemarin, jadi V2. Lampau dari <i>lose</i> adalah <b>lost</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 61,
+  "tense": "Past Continuous",
+  "level": "SMP",
+  "question": "I ___ when you called me last night.",
+  "options": [
+   "study",
+   "was studying",
+   "am studying",
+   "studies"
+  ],
+  "answer": 1,
+  "explanation": "Sedang belajar, lalu disela telepon masuk: <b>was studying</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 62,
+  "tense": "Past Continuous",
+  "level": "SMP",
+  "question": "At 7 yesterday morning, the students ___ the classroom.",
+  "options": [
+   "are cleaning",
+   "were cleaning",
+   "clean",
+   "cleans"
+  ],
+  "answer": 1,
+  "explanation": "Jam 7 kemarin pagi aktivitasnya sedang berlangsung dan subjeknya jamak: <b>were cleaning</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 63,
+  "tense": "Future Simple",
+  "level": "SMP",
+  "question": "Look at those clouds! I think it ___ rain. ☁️",
+  "options": [
+   "will",
+   "is",
+   "was",
+   "did"
+  ],
+  "answer": 0,
+  "explanation": "Prediksi masa depan pakai <b>will</b>: <b>it will rain</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 64,
+  "tense": "Future Simple",
+  "level": "SMP",
+  "question": "___ you help me with this box, please? 📦",
+  "options": [
+   "Will",
+   "Are",
+   "Did",
+   "Were"
+  ],
+  "answer": 0,
+  "explanation": "Meminta tolong untuk nanti pakai <b>Will you…?</b> Sopan dan benar.",
+  "source": "bawaan"
+ },
+ {
+  "id": 65,
+  "tense": "Past Perfect",
+  "level": "SMP",
+  "question": "When I arrived, the class ___ already.",
+  "options": [
+   "starts",
+   "had started",
+   "will start",
+   "is starting"
+  ],
+  "answer": 1,
+  "explanation": "Kelas mulai <b>lebih dulu</b> sebelum aku tiba: <b>had started</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 66,
+  "tense": "Past Perfect",
+  "level": "SMP",
+  "question": "She had ___ her homework before lunch.",
+  "options": [
+   "finish",
+   "finished",
+   "finishing",
+   "finishes"
+  ],
+  "answer": 1,
+  "explanation": "Rumusnya <b>had + V3</b>: <b>had finished</b>, selesai sebelum makan siang.",
+  "source": "bawaan"
+ },
+ {
+  "id": 67,
+  "tense": "Future Continuous",
+  "level": "SMP",
+  "question": "This time next week, I ___ in Jakarta. 🏙️",
+  "options": [
+   "will be staying",
+   "stay yesterday",
+   "stays",
+   "stayed"
+  ],
+  "answer": 0,
+  "explanation": "<b>This time next week</b> = jam segini minggu depan sedang berlangsung: <b>will be staying</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 68,
+  "tense": "Future Continuous",
+  "level": "SMP",
+  "question": "At 7 tomorrow morning, she ___ to school.",
+  "options": [
+   "will be going",
+   "goes yesterday",
+   "went",
+   "go"
+  ],
+  "answer": 0,
+  "explanation": "Jam 7 besok pagi dia <b>sedang</b> berangkat: <b>will be going</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 69,
+  "tense": "Present Simple",
+  "level": "SMA",
+  "question": "The sun ___ in the east. ☀️",
+  "options": [
+   "rise",
+   "rises",
+   "is rise",
+   "rose yesterday"
+  ],
+  "answer": 1,
+  "explanation": "Kebenaran umum selalu Present Simple, subjek tunggal: <b>rises</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 70,
+  "tense": "Present Simple",
+  "level": "SMA",
+  "question": "Neither of the students ___ ready for the test.",
+  "options": [
+   "are",
+   "is",
+   "were being",
+   "have"
+  ],
+  "answer": 1,
+  "explanation": "<b>Neither</b> dianggap tunggal, jadi <b>is</b>. Ini jebakan klasik ujian! 😼",
+  "source": "bawaan"
+ },
+ {
+  "id": 71,
+  "tense": "Present Continuous",
+  "level": "SMA",
+  "question": "She ___ her keys! That's the third time this week. 🔑",
+  "options": [
+   "is always losing",
+   "always lose",
+   "lost always",
+   "has lose"
+  ],
+  "answer": 0,
+  "explanation": "<b>Is always + V-ing</b> dipakai untuk kebiasaan menyebalkan yang berulang: <b>is always losing</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 72,
+  "tense": "Present Continuous",
+  "level": "SMA",
+  "question": "The prices of food ___ these days. 📈",
+  "options": [
+   "rise yesterday",
+   "are rising",
+   "rises",
+   "rose tomorrow"
+  ],
+  "answer": 1,
+  "explanation": "Perubahan yang sedang terjadi belakangan ini: <b>are rising</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 73,
+  "tense": "Present Perfect",
+  "level": "SMA",
+  "question": "I ___ him since we graduated.",
+  "options": [
+   "don't see",
+   "haven't seen",
+   "didn't saw",
+   "am not see"
+  ],
+  "answer": 1,
+  "explanation": "Dari lulus sampai sekarang belum bertemu: <b>haven't seen</b> + since.",
+  "source": "bawaan"
+ },
+ {
+  "id": 74,
+  "tense": "Present Perfect",
+  "level": "SMA",
+  "question": "This is the best movie I ___ ever seen. 🎬",
+  "options": [
+   "have",
+   "has",
+   "am",
+   "did"
+  ],
+  "answer": 0,
+  "explanation": "Pengalaman sampai sekarang: <b>I have ever seen</b>. Pola <i>the best … I have ever</i> sering keluar di ujian.",
+  "source": "bawaan"
+ },
+ {
+  "id": 75,
+  "tense": "Present Perfect Continuous",
+  "level": "SMA",
+  "question": "Your eyes are red. ___ you ___? 😢",
+  "options": [
+   "Have … been crying",
+   "Do … cry yesterday",
+   "Are … cry",
+   "Did … crying"
+  ],
+  "answer": 0,
+  "explanation": "Mata merah adalah bukti aktivitas yang baru berlangsung lama: <b>Have you been crying?</b>",
+  "source": "bawaan"
+ },
+ {
+  "id": 76,
+  "tense": "Present Perfect Continuous",
+  "level": "SMA",
+  "question": "He ___ for this company since 2015.",
+  "options": [
+   "works yesterday",
+   "has been working",
+   "is work",
+   "worked tomorrow"
+  ],
+  "answer": 1,
+  "explanation": "Mulai 2015 dan masih bekerja di sana: <b>has been working</b> + since.",
+  "source": "bawaan"
+ },
+ {
+  "id": 77,
+  "tense": "Past Simple",
+  "level": "SMA",
+  "question": "She ___ a letter and then posted it. ✉️",
+  "options": [
+   "writes",
+   "wrote",
+   "written",
+   "writing"
+  ],
+  "answer": 1,
+  "explanation": "Dua kejadian lampau berurutan, dua-duanya V2: <b>wrote</b> lalu <i>posted</i>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 78,
+  "tense": "Past Simple",
+  "level": "SMA",
+  "question": "The meeting ___ two hours ago.",
+  "options": [
+   "starts",
+   "started",
+   "start",
+   "starting"
+  ],
+  "answer": 1,
+  "explanation": "Ada <b>ago</b> = penanda Past Simple yang pasti: <b>started</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 79,
+  "tense": "Past Continuous",
+  "level": "SMA",
+  "question": "I ___ to work when it suddenly started to rain. 🌧️",
+  "options": [
+   "drive",
+   "was driving",
+   "am drive",
+   "drives"
+  ],
+  "answer": 1,
+  "explanation": "Sedang berkendara, lalu disela hujan turun: <b>was driving</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 80,
+  "tense": "Past Continuous",
+  "level": "SMA",
+  "question": "She cut her finger while she ___ vegetables. 🔪",
+  "options": [
+   "was chopping",
+   "chops",
+   "is chop",
+   "has chop"
+  ],
+  "answer": 0,
+  "explanation": "Aktivitas latar yang sedang berlangsung saat kejadian lain terjadi: <b>was chopping</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 81,
+  "tense": "Past Perfect",
+  "level": "SMA",
+  "question": "He suddenly realized he ___ his wallet at home.",
+  "options": [
+   "leaves",
+   "had left",
+   "will leave",
+   "is leaving"
+  ],
+  "answer": 1,
+  "explanation": "Dompet tertinggal <b>sebelum</b> dia menyadarinya: <b>had left</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 82,
+  "tense": "Past Perfect",
+  "level": "SMA",
+  "question": "The house was quiet because everyone ___ to bed.",
+  "options": [
+   "goes",
+   "had gone",
+   "will go",
+   "is go"
+  ],
+  "answer": 1,
+  "explanation": "Semua sudah tidur lebih dulu, makanya rumah sepi: <b>had gone</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 83,
+  "tense": "Past Perfect Continuous",
+  "level": "SMA",
+  "question": "The ground was wet because it ___ all night. 🌧️",
+  "options": [
+   "had been raining",
+   "rains",
+   "is rain",
+   "will rain"
+  ],
+  "answer": 0,
+  "explanation": "Tanah basah di masa lalu karena hujan <b>sudah berlangsung semalaman sebelumnya</b>: <b>had been raining</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 84,
+  "tense": "Past Perfect Continuous",
+  "level": "SMA",
+  "question": "They ___ for months before they finally succeeded. 🏆",
+  "options": [
+   "try",
+   "had been trying",
+   "are try",
+   "will try"
+  ],
+  "answer": 1,
+  "explanation": "Berusaha lama dulu, baru berhasil: <b>had been trying</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 85,
+  "tense": "Future Simple",
+  "level": "SMA",
+  "question": "\"The phone is ringing!\" — \"OK, I ___ it.\" 📞",
+  "options": [
+   "will answer",
+   "answer yesterday",
+   "answered tomorrow",
+   "am answer"
+  ],
+  "answer": 0,
+  "explanation": "Keputusan spontan saat itu juga pakai <b>will</b>: <b>I will answer it</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 86,
+  "tense": "Future Simple",
+  "level": "SMA",
+  "question": "\"This bag is heavy.\" — \"I ___ it for you.\" 🎒",
+  "options": [
+   "carry yesterday",
+   "will carry",
+   "carried tomorrow",
+   "am carry"
+  ],
+  "answer": 1,
+  "explanation": "Tawaran bantuan spontan: <b>I will carry it for you</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 87,
+  "tense": "Future Continuous",
+  "level": "SMA",
+  "question": "Don't phone between 7 and 8 tonight. We ___ dinner. 🍽️",
+  "options": [
+   "will be having",
+   "have yesterday",
+   "had tomorrow",
+   "has"
+  ],
+  "answer": 0,
+  "explanation": "Di antara jam 7–8 nanti kami <b>sedang</b> makan malam: <b>will be having</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 88,
+  "tense": "Future Continuous",
+  "level": "SMA",
+  "question": "She ___ at the conference tomorrow morning. 🎤",
+  "options": [
+   "will be speaking",
+   "speak yesterday",
+   "spoke tomorrow",
+   "speaks yesterday"
+  ],
+  "answer": 0,
+  "explanation": "Besok pagi pada jam itu dia sedang berbicara: <b>will be speaking</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 89,
+  "tense": "Future Perfect",
+  "level": "SMA",
+  "question": "By the end of this year, I ___ my degree. 🎓",
+  "options": [
+   "will have completed",
+   "complete yesterday",
+   "am complete",
+   "completed tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "<b>By the end of this year</b> = sebelum tahun berakhir sudah selesai: <b>will have completed</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 90,
+  "tense": "Future Perfect",
+  "level": "SMA",
+  "question": "By the time you arrive, we ___ dinner.",
+  "options": [
+   "will have prepared",
+   "prepare yesterday",
+   "are prepare",
+   "prepared tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "Saat kamu tiba nanti, makan malam <b>sudah akan siap</b>: <b>will have prepared</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 91,
+  "tense": "Future Perfect Continuous",
+  "level": "SMA",
+  "question": "By next month, they ___ in this house for ten years. 🏠",
+  "options": [
+   "will have been living",
+   "live yesterday",
+   "are live",
+   "lived tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "<b>By + waktu</b> dan <b>for ten years</b>: paket lengkap <b>will have been living</b>.",
+  "source": "bawaan"
+ },
+ {
+  "id": 92,
+  "tense": "Future Perfect Continuous",
+  "level": "SMA",
+  "question": "By 2030, she ___ as a teacher for twenty years. 👩‍🏫",
+  "options": [
+   "will have been teaching",
+   "teaches yesterday",
+   "is teach",
+   "taught tomorrow"
+  ],
+  "answer": 0,
+  "explanation": "Menjelang 2030 durasi mengajarnya genap 20 tahun: <b>will have been teaching</b>.",
+  "source": "bawaan"
+ }
+]
