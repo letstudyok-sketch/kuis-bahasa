@@ -168,7 +168,13 @@ body{background:#f4f1ea}
   <div class="stats" id="members"><p>Masuk sebagai admin dulu untuk melihat member.</p></div></div>
   <div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
   <p>Masuk sebagai admin dulu untuk melihat rekapnya.</p></div></div>
-  <div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2><div id="list"></div></div>
+  <div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2>
+  <p><small>Folder <b>🌐 UMUM</b> = soal bawaan yang dipakai di jenjang <b>SMP &amp; SMA</b>. Soal Bahasa Jepang bawaan semuanya level <b>🎒 SD</b> (pemula).</small></p>
+  <input id="cariSoal" type="search" placeholder="🔎 Cari soal, kategori, atau kata… (mis. Present Perfect, hiragana, kucing)" style="width:100%;padding:12px;border:3px solid #2b2140;border-radius:14px;font-size:16px">
+  <p><button type="button" onclick="bukaTutupFolder(true)">📂 Buka Semua Folder</button>
+  <button type="button" onclick="bukaTutupFolder(false)">📁 Tutup Semua Folder</button>
+  <span id="hasilCari"></span></p>
+  <div id="list"></div></div>
 </div>
 <script>
 // Susun kartu admin menjadi panel samping
@@ -209,8 +215,43 @@ async function fillCats(subject,sel){
   $(sel).innerHTML=list.map(t=>`<option>${t.name}</option>`).join('');
 }
 fillCats('english','aiTense');fillCats('english','mTense');
+$('cariSoal').addEventListener('input',renderList);
 $('aiSubject').onchange=()=>fillCats($('aiSubject').value,'aiTense');
 $('mSubject').onchange=()=>fillCats($('mSubject').value,'mTense');
+function bukaTutupFolder(buka){
+  document.querySelectorAll('#list details').forEach(d=>d.open=buka);
+}
+function renderList(){
+  const semua=window._qs||[];
+  const kata=($('cariSoal').value||'').trim().toLowerCase();
+  const qs=kata?semua.filter(q=>[q.question,q.tense,q.level,q.subject,(q.options||[]).join(' ')]
+    .join(' ').toLowerCase().includes(kata)):semua;
+  $('hasilCari').textContent=kata?('Ditemukan '+qs.length+' soal'):'';
+  const item=q=>`<div class="item">
+    <b>${q.question}</b> <small>(${q.source||'manual'})</small><br>
+    <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
+    <button class="del" onclick="del(${q.id})">Hapus</button></div>`;
+  const levels=['SD','SMP','SMA','UMUM'];
+  const label={SD:'🎒 SD',SMP:'📘 SMP',SMA:'🎓 SMA',UMUM:'🌐 UMUM — dipakai SMP & SMA'};
+  const groups=[['english','🇬🇧 Bahasa Inggris'],['japanese','🇯🇵 Bahasa Jepang']];
+  const open=kata?' open':'';
+  $('list').innerHTML=groups.map(([subj,title])=>{
+    const sub=qs.filter(q=>(q.subject||'english')===subj);
+    if(!sub.length)return '';
+    const cats=[...new Set(sub.map(q=>q.tense))];
+    return `<details class="folder"${open}><summary>${title} <span class="count">${sub.length} soal</span></summary>`+
+      cats.map(c=>{
+        const inCat=sub.filter(q=>q.tense===c);
+        return `<details class="folder" style="margin:12px"${open}><summary>${c} <span class="count">${inCat.length}</span></summary>`+
+          levels.map(lv=>{
+            const inLv=inCat.filter(q=>(q.level||'UMUM')===lv);
+            if(!inLv.length)return '';
+            return `<details class="subfolder"${open}><summary>${label[lv]} <span class="count">${inLv.length} soal</span></summary>`+
+              inLv.slice().reverse().map(item).join('')+'</details>';
+          }).join('')+'</details>';
+      }).join('')+'</details>';
+  }).join('')||'<p>Tidak ada soal yang cocok dengan pencarian.</p>';
+}
 async function load(){
   const r=await fetch('/api/admin/questions',{headers:H()});
   if(!r.ok){$('msg').textContent='❌ Password salah';return;}
@@ -220,28 +261,8 @@ async function load(){
   renderStats(qs);
   loadMembers();
   loadKonten();
-  const item=q=>`<div class="item">
-    <b>${q.question}</b> <small>(${q.source||'manual'})</small><br>
-    <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
-    <button class="del" onclick="del(${q.id})">Hapus</button></div>`;
-  const levels=['SD','SMP','SMA','UMUM'];
-  const groups=[['english','🇬🇧 Bahasa Inggris'],['japanese','🇯🇵 Bahasa Jepang']];
-  $('list').innerHTML=groups.map(([subj,title])=>{
-    const sub=qs.filter(q=>(q.subject||'english')===subj);
-    const cats=[...new Set(sub.map(q=>q.tense))];
-    return `<details class="folder"><summary>${title} <span class="count">${sub.length} soal</span></summary>`+
-      cats.map(c=>{
-        const inCat=sub.filter(q=>q.tense===c);
-        return `<details class="folder" style="margin:12px"><summary>${c} <span class="count">${inCat.length}</span></summary>`+
-          levels.map(lv=>{
-            const inLv=inCat.filter(q=>(q.level||'UMUM')===lv);
-            if(!inLv.length)return '';
-            const icon={SD:'🎒',SMP:'📘',SMA:'🎓',UMUM:'🌐'}[lv];
-            return `<details class="subfolder"><summary>${icon} ${lv} <span class="count">${inLv.length} soal</span></summary>`+
-              inLv.slice().reverse().map(item).join('')+'</details>';
-          }).join('')+'</details>';
-      }).join('')+'</details>';
-  }).join('');
+  window._qs=qs;
+  renderList();
 }
 function toggleEye(id,btn){
   const el=$(id);const show=el.type==='password';
