@@ -14,7 +14,46 @@ const PORT = Number(process.env.PORT || 3000);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 const DATA_FILE = process.env.VERCEL ? '/tmp/soal.json' : path.join(__dirname, 'data', 'soal.json');
 const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, 'data', 'keys.json');
-function loadKeys(){ try{return JSON.parse(fs.readFileSync(KEYS_FILE,'utf8'));}catch{return{};} }
+// Database permanen (Neon Postgres gratis via Vercel) bila DATABASE_URL ada;
+// tanpa itu, simpan ke file lokal seperti sebelumnya.
+const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const cache = { soal:null, users:null, adminpass:null, apikeys:null };
+async function dbQuery(query, params=[]){
+  const host = new URL(DB_URL).host;
+  const r = await fetch(`https://${host}/sql`, { method:'POST',
+    headers:{'Content-Type':'application/json','Neon-Connection-String':DB_URL},
+    body: JSON.stringify({query, params}) });
+  if(!r.ok) throw new Error('db '+r.status);
+  return r.json();
+}
+async function dbSet(k,v){ if(!DB_URL) return;
+  try{ await dbQuery('INSERT INTO kv(k,v) VALUES($1,$2::jsonb) ON CONFLICT(k) DO UPDATE SET v=$2::jsonb',
+    [k, JSON.stringify(v)]); }catch(e){ console.log('⚠️ simpan db gagal',k,e.message); } }
+let initDone=null;
+function ensureInit(){
+  if(initDone) return initDone;
+  initDone=(async()=>{
+    if(DB_URL){
+      try{
+        await dbQuery('CREATE TABLE IF NOT EXISTS kv(k text PRIMARY KEY, v jsonb)');
+        const {rows}=await dbQuery('SELECT k,v FROM kv');
+        for(const r of rows) if(r.k in cache) cache[r.k]=r.v;
+        console.log('🗄️  Database Neon terhubung.');
+      }catch(e){ console.log('⚠️  Database gagal, pakai file lokal:',e.message); }
+    }
+    if(!cache.soal) cache.soal=loadDataFile();
+    const key=q=>q.tense+'|'+q.question;
+    const have=new Set(cache.soal.map(key));
+    const added=SEED.filter(q=>!have.has(key(q)));
+    if(added.length){ cache.soal=[...cache.soal,...added]; saveData(cache.soal); }
+    questions=cache.soal;
+    if(!cache.users) cache.users=loadUsersFile();
+    if(!cache.apikeys) cache.apikeys=loadKeysFile();
+  })();
+  return initDone;
+}
+function loadKeysFile(){ try{return JSON.parse(fs.readFileSync(KEYS_FILE,'utf8'));}catch{return{};} }
+function loadKeys(){ return cache.apikeys || loadKeysFile(); }
 function geminiKey(){ return process.env.GEMINI_API_KEY || loadKeys().gemini || ''; }
 function openaiKey(){ return process.env.OPENAI_API_KEY || loadKeys().openai || ''; }
 
@@ -31,7 +70,7 @@ try { SEED = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')); }
 catch { console.log('⚠️  data/soal-bawaan.json tidak ditemukan — mulai tanpa soal bawaan.'); }
 try { SEED = SEED.concat(JSON.parse(fs.readFileSync(path.join(__dirname,'data','soal-jepang.json'),'utf8'))); } catch {}
 
-function loadData() {
+function loadDataFile() {
   let data = [];
   try { data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch {}
   // Gabungkan soal bawaan yang belum ada (mis. setelah update versi),
@@ -39,14 +78,14 @@ function loadData() {
   const key = q => q.tense + '|' + q.question;
   const have = new Set(data.map(key));
   const added = SEED.filter(q => !have.has(key(q)));
-  if (added.length) { data = [...data, ...added]; saveData(data); }
   return data;
 }
 function saveData(data) {
-  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+  cache.soal=data; dbSet('soal',data);
+  try{ fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2)); }catch{}
 }
-let questions = loadData();
+let questions = [];
 
 // Jenjang: SD hanya soal SD; SMP = soal umum + SMP; SMA = soal umum + SMA.
 function forLevel(list, level) {
@@ -70,9 +109,14 @@ function readBody(req) {
 }
 const PASS_FILE = process.env.VERCEL ? '/tmp/admin-pass.json' : path.join(__dirname, 'data', 'admin-pass.json');
 const hashPass = pw => crypto.createHash('sha256').update(String(pw)).digest('hex');
-function storedPassHash(){ try{return JSON.parse(fs.readFileSync(PASS_FILE,'utf8')).hash;}catch{return null;} }
-function savePass(pw){ fs.mkdirSync(path.dirname(PASS_FILE),{recursive:true});
-  fs.writeFileSync(PASS_FILE, JSON.stringify({hash:hashPass(pw)})); }
+function storedPassHash(){
+  if(cache.adminpass) return cache.adminpass.hash;
+  try{return JSON.parse(fs.readFileSync(PASS_FILE,'utf8')).hash;}catch{return null;} }
+function savePass(pw){ cache.adminpass={hash:hashPass(pw)}; dbSet('adminpass',cache.adminpass);
+  try{ fs.mkdirSync(path.dirname(PASS_FILE),{recursive:true});
+    fs.writeFileSync(PASS_FILE, JSON.stringify(cache.adminpass)); }catch{} }
+const USERS_FILE = process.env.VERCEL ? '/tmp/users.json' : path.join(__dirname,'data','users.json');
+function loadUsersFile(){ try{return JSON.parse(fs.readFileSync(USERS_FILE,'utf8'));}catch{return[];} }
 function isAdmin(req) {
   const given = req.headers['x-admin-password'] || '';
   const stored = storedPassHash();
@@ -153,6 +197,7 @@ async function aiGenerate(tense, count, level, subject) {
 }
 
 export const handler = async (req, res) => {
+  await ensureInit();
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
 
@@ -168,10 +213,10 @@ export const handler = async (req, res) => {
         : (res.writeHead(200, { 'Content-Type': 'image/png' }), res.end(d)));
   }
   // ---- Member: daftar/login email+password ----
-  const USERS_FILE = process.env.VERCEL ? '/tmp/users.json' : path.join(__dirname,'data','users.json');
-  const loadUsers=()=>{try{return JSON.parse(fs.readFileSync(USERS_FILE,'utf8'));}catch{return[];}};
-  const saveUsers=u=>{fs.mkdirSync(path.dirname(USERS_FILE),{recursive:true});
-    fs.writeFileSync(USERS_FILE,JSON.stringify(u,null,1));};
+  const loadUsers=()=>cache.users||[];
+  const saveUsers=u=>{cache.users=u; dbSet('users',u);
+    try{fs.mkdirSync(path.dirname(USERS_FILE),{recursive:true});
+      fs.writeFileSync(USERS_FILE,JSON.stringify(u,null,1));}catch{}};
   const userHash=(email,pw)=>crypto.createHash('sha256').update(email+':'+pw).digest('hex');
   if ((p==='/api/register'||p==='/api/login') && req.method==='POST') {
     const b=await readBody(req);
@@ -266,7 +311,8 @@ export const handler = async (req, res) => {
       else if (b.provider === 'openai') keys.openai = String(b.key || '').trim();
       else return send(res, 400, { error: 'provider harus gemini/openai' });
       fs.mkdirSync(path.dirname(KEYS_FILE), { recursive: true });
-      fs.writeFileSync(KEYS_FILE, JSON.stringify(keys, null, 2));
+      cache.apikeys=keys; dbSet('apikeys',keys);
+      try{fs.writeFileSync(KEYS_FILE, JSON.stringify(keys, null, 2));}catch{}
       return send(res, 200, { ok: true, ai: geminiKey() ? 'Gemini aktif' : openaiKey() ? 'OpenAI aktif' : 'template offline' });
     }
     if (p === '/api/admin/generate' && req.method === 'POST') {
