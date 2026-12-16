@@ -3,81 +3,100 @@
 <title>Let's StudyOk (LSO) — Sahabat Belajar</title>
 <link rel="icon" href="/logo-lso.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#fff3d6;color:#2b2140}
-nav{position:sticky;top:0;background:#2b2140;color:#fff;display:flex;align-items:center;gap:14px;
- padding:10px 18px;z-index:9;flex-wrap:wrap}
-nav img{width:46px;height:46px;border-radius:50%;background:#fff}
-nav b{font-size:20px}nav .sp{flex:1}
-nav a{color:#ffc93c;text-decoration:none;font-weight:800;margin-left:16px}
-.hero{text-align:center;padding:44px 18px 30px;background:linear-gradient(180deg,#ffe9a8,#fff3d6)}
-.hero img{width:170px;border-radius:50%;border:5px solid #2b2140;background:#fff;
- animation:bob 2.6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
-.hero h1{font-size:clamp(34px,7vw,58px);margin:14px 0 4px}
-.hero .tag{color:#b8326b;font-weight:900;font-size:19px}
-.hero p{max-width:620px;margin:12px auto;font-size:18px}
-.btn{display:inline-block;background:#ff5d8f;color:#fff;font-weight:900;font-size:20px;
- padding:15px 30px;border-radius:999px;border:3px solid #2b2140;box-shadow:0 5px 0 #2b2140;
- text-decoration:none;margin:6px}
-.btn.alt{background:#ffc93c;color:#2b2140}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2b2140}
-section{max-width:980px;margin:0 auto;padding:34px 18px}
-section h2{font-size:32px;margin:0 0 14px}
-.card{background:#fff;border:3px solid #2b2140;border-radius:22px;box-shadow:0 6px 0 #2b2140;
- padding:22px;margin:14px 0;font-size:17px;line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.grid .card{margin:0}
-.card h3{margin:0 0 8px;font-size:21px}
-.when{display:inline-block;background:#ffe9a8;border:2px solid #2b2140;border-radius:999px;
- padding:3px 12px;font-weight:900;font-size:14px;margin-bottom:8px}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#fbfaf7;color:#141433}
+.serif{font-family:Georgia,'Playfair Display',serif}
+.grad{background:linear-gradient(90deg,#7c3aed,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky;top:0;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;padding:14px 26px;z-index:9;flex-wrap:wrap}
+nav img{width:44px;height:44px;border-radius:50%;background:#fff}
+nav b{font-size:21px}nav .sp{flex:1}
+nav a{color:#141433;text-decoration:none;font-weight:700;margin-left:20px}
+nav a.active{color:#7c3aed;border-bottom:3px solid #7c3aed;padding-bottom:3px}
+.pill{display:inline-block;border-radius:999px;padding:13px 28px;font-weight:800;text-decoration:none;font-size:16px}
+.pill.primary{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;box-shadow:0 10px 24px rgba(124,58,237,.35)}
+.pill.ghost{background:#fff;color:#7c3aed;border:2px solid #c4b5fd}
+.hero{max-width:1180px;margin:0 auto;padding:76px 26px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hero .hello{color:#7c3aed;font-weight:800;font-size:19px}
+.hero h1{font-size:clamp(46px,7vw,76px);margin:8px 0;line-height:1.05}
+.hero .role{font-size:23px;font-weight:700;color:#3b3b63}
+.hero .line{background:linear-gradient(90deg,#c9a227,#7c3aed);width:64px;height:5px;border-radius:99px;margin:18px 0;background:linear-gradient(90deg,#7c3aed,#2563eb)}
+.hero p{font-size:18px;line-height:1.65;color:#4b4b6e;max-width:540px}
+.hero .cta{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap}
+.hand{font-family:'Comic Sans MS',cursive;color:#7c3aed;font-size:19px;transform:rotate(-3deg)}
+.visual{position:relative;text-align:center}
+.blob{position:absolute;inset:6% 4%;background:#e9e2ff;border-radius:46% 54% 58% 42%/48% 44% 56% 52%}
+.visual img{position:relative;width:min(430px,88%);border-radius:32px;box-shadow:0 24px 50px rgba(20,20,51,.22);animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.badge{position:absolute;top:2%;right:4%;background:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-size:13px;letter-spacing:1px;box-shadow:0 10px 24px rgba(20,20,51,.15)}
+.badge i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#22c55e;margin-right:7px}
+section{max-width:1180px;margin:0 auto;padding:60px 26px}
+section h2{font-size:clamp(34px,5vw,48px);margin:0 0 8px}
+section .sub{color:#4b4b6e;font-size:17px;margin:0 0 26px}
+.panel{background:#fff;border:1px solid #e6defc;border-radius:36px;padding:34px;box-shadow:0 18px 44px rgba(124,58,237,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:#fff;border:1px solid #e6defc;border-radius:28px;padding:26px;box-shadow:0 14px 34px rgba(124,58,237,.08)}
+.card h3{margin:10px 0 8px;font-size:22px}
+.card p{color:#4b4b6e;line-height:1.6;margin:0}
+.icon{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff}
+.when{display:inline-block;background:#ede9fe;color:#7c3aed;border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px}
+.quote{background:linear-gradient(90deg,#ede9fe,#dbeafe);border-radius:36px;padding:36px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
+.quote blockquote{font-size:clamp(24px,3.4vw,34px);line-height:1.35;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stats b{font-size:38px;display:block}
+.stats span{color:#4b4b6e;font-weight:700}
 .empty{color:#777;font-style:italic}
-footer{background:#2b2140;color:#fff;text-align:center;padding:26px 16px;margin-top:20px}
-footer a{color:#ffc93c;font-weight:800}
+footer{background:#10102e;color:#fff;margin-top:56px;padding:64px 26px 40px;border-radius:48% 52% 0 0/36px 36px 0 0}
+footer .cols{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px}
+footer a{color:#c4b5fd;font-weight:700;text-decoration:none}
+@media(max-width:860px){.hero,.quote{grid-template-columns:1fr}nav a{margin-left:12px}.stats b{font-size:30px}}
 </style></head><body>
-<nav><img src="/logo-lso.png" alt="Logo LSO"><b>LET'S STUDY. OK!</b><span class="sp"></span>
-<a href="#profil">Profil</a><a href="#kegiatan">Kegiatan</a><a href="#event">Event</a>
-<a href="/kuis">🎮 Main Kuis</a></nav>
-
+<nav><img src="/logo-lso.png" alt="Logo LSO"><b>Let's <span class="grad">StudyOk</span></b><span class="sp"></span>
+<a class="active" href="#">Beranda</a><a href="#profil">Profil</a><a href="#kegiatan">Kegiatan</a><a href="#event">Event</a>
+<a class="pill primary" href="/kuis" style="margin-left:20px">Main Kuis ↗</a></nav>
 <div class="hero">
-<img src="/logo-lso.png" alt="Logo Let's StudyOk">
-<h1>LET'S STUDY. OK!</h1>
-<div class="tag">#The first step to a better life</div>
-<p>Halo, Sahabat Belajar! 👋 Kami komunitas belajar bahasa dari Jambi.
-Belajar pelan-pelan tapi konsisten — sambil main lawan Kiko si Kucing Grammar! 🐱</p>
-<a class="btn" href="/kuis">🎮 Main KUIS LSO</a>
-<a class="btn alt" href="https://chat.whatsapp.com/LwT90uzyFnRFgSD1eoWSzc">💬 Gabung Grup Belajar</a>
+<div>
+<div class="hello">Halo, Sahabat Belajar</div>
+<h1 class="serif">Let's <span class="grad">StudyOk</span></h1>
+<div class="role">Komunitas Belajar Bahasa dari Jambi</div>
+<div class="line"></div>
+<p>Kami belajar Bahasa Inggris, Jepang, dan Arab bareng-bareng — santai, saling menyemangati, tanpa takut salah. Langkah kecil yang konsisten, sambil main lawan Kiko si Kucing Grammar.</p>
+<div class="cta"><a class="pill primary" href="/kuis">Main KUIS LSO ↗</a>
+<a class="pill ghost" href="https://chat.whatsapp.com/LwT90uzyFnRFgSD1eoWSzc">Gabung Grup Belajar</a></div>
+<p class="hand" style="margin-top:26px">#The first step to a better life</p>
 </div>
-
-<section id="profil"><h2>📚 Profil LSO</h2>
-<div class="card">
-<p><b>Let's StudyOk (LSO)</b> adalah komunitas Sahabat Belajar dari Jambi yang belajar
-<b>Bahasa Inggris, Bahasa Jepang, dan Bahasa Arab</b> bareng-bareng — santai, saling menyemangati,
-tanpa takut salah.</p>
-<p>Kami percaya langkah kecil yang konsisten lebih kuat daripada semangat besar yang cuma sehari.
-Makanya ada <b>KUIS LSO</b>: kuis bahasa gratis level SD–SMA yang bisa dimainkan kapan saja dari HP,
-dengan pembahasan di tiap soal.</p>
-<p>📺 YouTube: <b>Let's StudyOk</b> &nbsp;•&nbsp; 🎵 TikTok: <b>@lets.studyok</b> &nbsp;•&nbsp;
-📸 Instagram/Threads: <b>@bayu_suhendra17</b></p>
-</div></section>
-
-<section id="kegiatan"><h2>🌱 Kegiatan LSO</h2>
+<div class="visual"><div class="blob"></div>
+<img src="/logo-lso.png" alt="Logo Let's StudyOk">
+<div class="badge"><i></i>GRATIS • MAIN DARI HP</div>
+</div>
+</div>
+<section id="profil"><h2 class="serif">Profil <span class="grad">LSO</span></h2>
+<p class="sub">Sahabat Belajar, dari Jambi untuk siapa saja yang mau mulai.</p>
+<div class="panel"><p style="font-size:18px;line-height:1.7;color:#3b3b63;margin:0">
+<b>Let's StudyOk (LSO)</b> adalah komunitas belajar bahasa yang percaya langkah kecil yang konsisten lebih kuat daripada semangat besar yang cuma sehari. Di sini ada grup belajar, konten video singkat pola + tes cepat, dan <b>KUIS LSO</b> — kuis gratis level SD–SMA dengan pembahasan di tiap soal.<br><br>
+YouTube: <b>Let's StudyOk</b> &nbsp;•&nbsp; TikTok: <b>@lets.studyok</b> &nbsp;•&nbsp; Instagram/Threads: <b>@bayu_suhendra17</b></p></div></section>
+<section id="kegiatan"><h2 class="serif">Kegiatan <span class="grad">Kami</span></h2>
+<p class="sub">Yang kami lakukan bareng Sahabat Belajar.</p>
 <div class="grid" id="kegiatanList">
-<div class="card"><h3>💬 Grup Belajar WhatsApp</h3>
-<p>Diskusi dan latihan bahasa tiap hari bareng Sahabat Belajar.</p></div>
-<div class="card"><h3>🎮 KUIS LSO</h3>
-<p>Kuis Inggris 12 Tenses &amp; Bahasa Jepang, level SD–SMA. Gratis, langsung dari HP.</p>
-<p><a href="/kuis"><b>Main sekarang →</b></a></p></div>
-<div class="card"><h3>🎬 Konten Belajar</h3>
-<p>Video belajar singkat ±1 menit: pola + tes cepat, di YouTube &amp; TikTok Let's StudyOk.</p></div>
+<div class="card"><div class="icon" style="background:#7c3aed">✦</div><h3>Grup Belajar WhatsApp</h3><p>Diskusi dan latihan bahasa tiap hari bareng Sahabat Belajar.</p></div>
+<div class="card"><div class="icon" style="background:#c9a227">✦</div><h3>KUIS LSO</h3><p>Kuis Inggris 12 Tenses &amp; Bahasa Jepang, level SD–SMA. Gratis, langsung dari HP.</p>
+<p style="margin-top:12px"><a href="/kuis" style="color:#7c3aed;font-weight:900">Main sekarang →</a></p></div>
+<div class="card"><div class="icon" style="background:#141433">✦</div><h3>Konten Belajar</h3><p>Video belajar singkat ±1 menit: pola + tes cepat, di YouTube &amp; TikTok Let's StudyOk.</p></div>
 </div></section>
-
-<section id="event"><h2>📅 Event yang Akan Datang</h2>
+<section id="event"><h2 class="serif">Event <span class="grad">Mendatang</span></h2>
+<p class="sub">Catat tanggalnya, jangan sampai ketinggalan.</p>
 <div class="grid" id="eventList"><p class="empty">Memuat event…</p></div></section>
-
-<footer><b>Let's StudyOk (LSO)</b> — Sahabat Belajar 📚<br>
-#The first step to a better life<br>
-<a href="/kuis">🎮 KUIS LSO</a> • <a href="https://chat.whatsapp.com/LwT90uzyFnRFgSD1eoWSzc">💬 Grup WhatsApp</a>
-</footer>
+<section><div class="quote">
+<blockquote class="serif">“Belajar pelan-pelan tapi konsisten, itu yang bikin sampai.”</blockquote>
+<div class="stats">
+<div><b class="serif grad">117+</b><span>Soal Kuis</span></div>
+<div><b class="serif grad">3</b><span>Bahasa</span></div>
+<div><b class="serif grad">SD–SMA</b><span>Semua Jenjang</span></div>
+</div></div></section>
+<footer><div class="cols">
+<div><b style="font-size:22px">Let's StudyOk</b><p style="color:#c4b5fd">#The first step to a better life</p></div>
+<div><b>Hubungi Kami</b><p><a href="https://chat.whatsapp.com/LwT90uzyFnRFgSD1eoWSzc">Grup WhatsApp LSO</a><br>Jambi, Indonesia</p></div>
+<div><b>Ikuti Kami</b><p>YouTube Let's StudyOk<br>TikTok @lets.studyok<br>Instagram/Threads @bayu_suhendra17</p></div>
+</div></footer>
 <script>
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 fetch('/api/konten').then(r=>r.json()).then(k=>{
@@ -87,9 +106,7 @@ fetch('/api/konten').then(r=>r.json()).then(k=>{
   }
   const ev=document.getElementById('eventList');
   ev.innerHTML=(k.event&&k.event.length)?k.event.map(x=>
-    `<div class="card"><span class="when">📅 ${esc(x.waktu)}</span>
-     <h3>${esc(x.judul)}</h3><p>${esc(x.isi)}</p></div>`).join('')
+    `<div class="card"><span class="when">${esc(x.waktu)}</span><h3>${esc(x.judul)}</h3><p>${esc(x.isi)}</p></div>`).join('')
     :'<p class="empty">Belum ada event terjadwal. Pantau terus ya, Sahabat Belajar! 👀</p>';
-}).catch(()=>{document.getElementById('eventList').innerHTML=
-  '<p class="empty">Event belum bisa dimuat.</p>';});
+}).catch(()=>{document.getElementById('eventList').innerHTML='<p class="empty">Event belum bisa dimuat.</p>';});
 </script></body></html>
