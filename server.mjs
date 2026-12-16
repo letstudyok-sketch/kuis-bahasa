@@ -204,7 +204,7 @@ export const handler = async (req, res) => {
   // halaman
   if (p === '/' || p === '/admin' || p === '/kuis') {
     const file = path.join(__dirname, 'public',
-      p === '/' ? 'web.html' : p === '/kuis' ? 'index.html' : 'admin.html');
+      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : 'admin.html');
     return fs.readFile(file, (e, d) => e ? send(res, 500, 'halaman tidak ditemukan', 'text/plain')
       : send(res, 200, d.toString(), MIME['.html']));
   }
