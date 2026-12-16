@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Soal — Kuis Tenses</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#2b2140;color:#fff;padding:18px}
+.wrap{max-width:760px;margin:0 auto}
+h1{text-align:center;font-size:28px}
+.card{background:#fff;color:#2b2140;border-radius:20px;padding:18px;margin-top:16px}
+label{font-weight:800;display:block;margin-top:12px}
+input,select,textarea{width:100%;padding:11px;border:2px solid #2b2140;border-radius:12px;
+ font-family:inherit;font-size:15px;margin-top:5px}
+button{font-family:inherit;cursor:pointer;border:3px solid #171126;border-radius:14px;
+ padding:13px 18px;font-weight:900;font-size:16px;background:#ffc93c;box-shadow:0 5px 0 #171126;margin-top:16px}
+.ai{background:#7c5cff;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#msg{font-weight:800;margin-top:12px}
+.item{border:2px solid #e5ddf5;border-radius:14px;padding:12px;margin-top:10px}
+.item b{color:#ff5d8f}
+.del{background:#ff5757;color:#fff;padding:6px 12px;font-size:13px;margin:8px 0 0}
+small{opacity:.7}
+
+.brand{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 4px}
+.brand img{width:92px;height:92px;border-radius:50%;border:3px solid #2b2140;background:#fff;
+ box-shadow:0 4px 0 rgba(43,33,64,.35);animation:logobob 3s ease-in-out infinite}
+@keyframes logobob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.brand .bt{text-align:left}
+.brand .bt b{font-size:clamp(24px,6vw,38px);letter-spacing:.5px}
+.brand .bt span{display:block;font-weight:800;color:#b8326b;font-size:clamp(13px,3.4vw,17px)}
+.foot{text-align:center;font-weight:700;opacity:.75;margin:18px 0 6px;font-size:14px}
+
+.banner{display:none;position:sticky;top:10px;z-index:20;text-align:center;font-weight:900;
+ font-size:clamp(18px,4.5vw,26px);padding:16px;border:3px solid #2b2140;border-radius:18px;
+ margin:12px 0;box-shadow:0 5px 0 rgba(43,33,64,.4)}
+.banner.ok{display:block;background:#2ed573;color:#fff;animation:bannerpop .4s cubic-bezier(.2,1.6,.4,1)}
+.banner.err{display:block;background:#ff4757;color:#fff}
+@keyframes bannerpop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+</style></head><body><div class="wrap">
+<div class="brand"><img src="/logo-lso.png" alt="Logo Let's StudyOk">
+  <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
+  <h1>🛠️ Admin Soal — Kuis Bahasa</h1><p style="text-align:center;margin-top:10px"><a href="/" style="color:#ffc93c;font-weight:900">🎮 Kembali ke Game</a></p>
+
+<div class="banner" id="banner"></div>
+<div class="card">
+  <label>Password admin</label>
+  <input type="password" id="pass" placeholder="bawaan: admin123">
+  <button onclick="load()">Masuk / Muat Soal</button>
+  <div id="msg"></div>
+</div>
+
+
+<div class="card">
+  <h2>🔑 API Key AI</h2>
+  <p><small>Tempel API key Gemini (gratis dari aistudio.google.com/apikey) atau OpenAI di sini.
+  Key tersimpan lokal di PC ini saja (data/keys.json), tidak dikirim ke mana-mana selain ke layanan AI-nya.</small></p>
+  <label>Penyedia</label>
+  <select id="keyProvider"><option value="gemini">Gemini (gratis)</option><option value="openai">OpenAI</option></select>
+  <label>API key</label>
+  <input type="password" id="keyValue" placeholder="tempel key di sini">
+  <button onclick="saveKey()">Simpan API Key</button>
+</div>
+<div class="card">
+  <h2>🤖 Buat Soal Otomatis dengan AI</h2>
+  <div class="row">
+    <div><label>Bahasa</label><select id="aiSubject"><option value="english">🇬🇧 Inggris</option><option value="japanese">🇯🇵 Jepang</option></select></div><div><label>Kategori</label><select id="aiTense"></select></div>
+    <div><label>Level</label><select id="aiLevel"><option>SD</option><option selected>SMP</option><option>SMA</option></select></div>
+  </div>
+  <label>Jumlah soal</label>
+  <input type="number" id="aiCount" value="5" min="1" max="20">
+  <button class="ai" onclick="generate()">✨ Generate Soal</button>
+  <p><small>Tanpa API key, generator memakai template offline. Untuk AI asli, jalankan server
+  dengan env GEMINI_API_KEY atau OPENAI_API_KEY.</small></p>
+</div>
+
+<div class="card">
+  <h2>✍️ Masukkan Soal Manual</h2>
+  <div class="row">
+    <div><label>Bahasa</label><select id="mSubject"><option value="english">🇬🇧 Inggris</option><option value="japanese">🇯🇵 Jepang</option></select><label>Kategori</label><select id="mTense"></select></div>
+    <div><label>Level</label><select id="mLevel"><option>SD</option><option selected>SMP</option><option>SMA</option></select></div>
+  </div>
+  <label>Soal (pakai ___ untuk bagian kosong)</label>
+  <input id="mQ" placeholder="She ___ to school every day.">
+  <div class="row">
+    <div><label>Pilihan A</label><input id="m0"></div>
+    <div><label>Pilihan B</label><input id="m1"></div>
+    <div><label>Pilihan C</label><input id="m2"></div>
+    <div><label>Pilihan D</label><input id="m3"></div>
+  </div>
+  <label>Jawaban benar</label>
+  <select id="mAns"><option value="0">A</option><option value="1">B</option>
+  <option value="2">C</option><option value="3">D</option></select>
+  <label>Pembahasan (bahasa Indonesia)</label>
+  <textarea id="mExpl" rows="2"></textarea>
+  <button onclick="addManual()">Simpan Soal</button>
+</div>
+
+<div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2><div id="list"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const H=()=>({'Content-Type':'application/json','x-admin-password':$('pass').value});
+async function fillCats(subject,sel){
+  const list=await (await fetch('/api/tenses?subject='+subject)).json();
+  $(sel).innerHTML=list.map(t=>`<option>${t.name}</option>`).join('');
+}
+fillCats('english','aiTense');fillCats('english','mTense');
+$('aiSubject').onchange=()=>fillCats($('aiSubject').value,'aiTense');
+$('mSubject').onchange=()=>fillCats($('mSubject').value,'mTense');
+async function load(){
+  const r=await fetch('/api/admin/questions',{headers:H()});
+  if(!r.ok){$('msg').textContent='❌ Password salah';return;}
+  const qs=await r.json();
+  $('msg').textContent='✅ Terhubung sebagai admin';
+  $('total').textContent=qs.length;
+  $('list').innerHTML=qs.slice().reverse().map(q=>`<div class="item">
+    <b>${q.subject==='japanese'?'🇯🇵':'🇬🇧'} ${q.tense}</b> <small>(${q.level||'UMUM'} • ${q.source||'manual'})</small><br>${q.question}<br>
+    <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
+    <button class="del" onclick="del(${q.id})">Hapus</button></div>`).join('');
+}
+function showBanner(text,ok=true){
+  const b=$('banner');b.textContent=text;
+  b.className='banner '+(ok?'ok':'err');
+  b.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function generate(){
+  $('banner').className='banner';
+  $('msg').textContent='⏳ Membuat soal…';
+  const r=await fetch('/api/admin/generate',{method:'POST',headers:H(),body:JSON.stringify({
+    subject:$('aiSubject').value,tense:$('aiTense').value,level:$('aiLevel').value,count:+$('aiCount').value})});
+  const j=await r.json();
+  if(r.ok){
+    const lang=$('aiSubject').value==='japanese'?'🇯🇵 Bahasa Jepang':'🇬🇧 Bahasa Inggris';
+    showBanner(`✅ ${j.added} soal sudah ditambahkan! (${lang} • ${$('aiTense').value} • sumber: ${j.source})`);
+    $('msg').textContent=`✅ ${j.added} soal sudah ditambahkan (sumber: ${j.source})`;
+    load();
+  }else{
+    showBanner('❌ Soal gagal ditambahkan: '+j.error,false);
+    $('msg').textContent='❌ '+j.error;
+  }
+}
+async function addManual(){
+  const r=await fetch('/api/admin/questions',{method:'POST',headers:H(),body:JSON.stringify({
+    subject:$('mSubject').value,tense:$('mTense').value,level:$('mLevel').value,question:$('mQ').value,
+    options:[$('m0').value,$('m1').value,$('m2').value,$('m3').value],
+    answer:+$('mAns').value,explanation:$('mExpl').value})});
+  const j=await r.json();
+  if(r.ok){
+    const lang=$('mSubject').value==='japanese'?'🇯🇵 Bahasa Jepang':'🇬🇧 Bahasa Inggris';
+    showBanner(`✅ 1 soal sudah ditambahkan! (${lang} • ${$('mTense').value})`);
+    $('msg').textContent='✅ 1 soal sudah ditambahkan';
+    load();
+  }else{
+    showBanner('❌ Soal gagal ditambahkan: '+j.error,false);
+    $('msg').textContent='❌ '+j.error;
+  }
+}
+async function saveKey(){
+  const r=await fetch('/api/admin/apikey',{method:'POST',headers:H(),body:JSON.stringify({
+    provider:$('keyProvider').value,key:$('keyValue').value})});
+  const j=await r.json();
+  $('msg').textContent=r.ok?'✅ API key tersimpan — AI: '+j.ai:'❌ '+j.error;
+  if(r.ok)$('keyValue').value='';
+}
+async function del(id){
+  await fetch('/api/admin/questions/'+id,{method:'DELETE',headers:H()});load();
+}
+</script></body></html>
