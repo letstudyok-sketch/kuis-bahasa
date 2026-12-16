@@ -17,7 +17,7 @@ const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, '
 // Database permanen (Neon Postgres gratis via Vercel) bila DATABASE_URL ada;
 // tanpa itu, simpan ke file lokal seperti sebelumnya.
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null };
+const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null };
 async function dbQuery(query, params=[]){
   const host = new URL(DB_URL).host;
   const r = await fetch(`https://${host}/sql`, { method:'POST',
@@ -213,6 +213,9 @@ export const handler = async (req, res) => {
       (e, d) => e ? send(res, 404, 'logo tidak ditemukan', 'text/plain')
         : (res.writeHead(200, { 'Content-Type': 'image/png' }), res.end(d)));
   }
+  if (p === '/api/galeri' && req.method === 'GET') {
+    return send(res, 200, cache.galeri || []);
+  }
   if (p === '/api/konten' && req.method === 'GET') {
     return send(res, 200, cache.konten || { kegiatan:[], event:[] });
   }
@@ -285,6 +288,24 @@ export const handler = async (req, res) => {
                        event: Array.isArray(b.event)?b.event:[] };
       dbSet('konten', cache.konten);
       return send(res, 200, { ok:true });
+    }
+    if (p === '/api/admin/galeri' && req.method === 'POST') {
+      const b = await readBody(req);
+      const foto = Array.isArray(b.foto) ? b.foto : [];
+      const valid = foto.filter(f => f && typeof f.src === 'string'
+        && f.src.startsWith('data:image/') && f.src.length < 900000)
+        .map(f => ({ id: crypto.randomUUID(), src: f.src,
+                     ket: String(f.ket || '').slice(0, 200) }));
+      if (!valid.length) return send(res, 400, { error: 'tidak ada foto valid (maks ±650KB per foto setelah kompres)' });
+      cache.galeri = [...valid, ...(cache.galeri || [])].slice(0, 60);
+      dbSet('galeri', cache.galeri);
+      return send(res, 200, { ok: true, ditambah: valid.length, total: cache.galeri.length });
+    }
+    if (p.startsWith('/api/admin/galeri/') && req.method === 'DELETE') {
+      const id = decodeURIComponent(p.split('/').pop());
+      cache.galeri = (cache.galeri || []).filter(f => f.id !== id);
+      dbSet('galeri', cache.galeri);
+      return send(res, 200, { ok: true, total: cache.galeri.length });
     }
     if (p === '/api/admin/members' && req.method === 'GET') {
       const users=loadUsers().map(({name,email,joined,lastVisit,visits})=>
