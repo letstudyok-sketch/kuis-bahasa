@@ -44,6 +44,12 @@ small{opacity:.7}
 .stats td:first-child,.stats th:first-child{text-align:left;font-weight:800}
 .stats tr.tot td{background:#ffe9a8;font-weight:900}
 .stats h3{margin:14px 0 6px}
+
+.passwrap{display:flex;gap:8px}.passwrap input{flex:1}
+.eye{flex:0 0 auto;padding:10px 14px;border:3px solid #2b2140;border-radius:12px;background:#fff;
+ font-size:18px;box-shadow:0 3px 0 #2b2140}
+.linkbtn{background:none;border:none;color:#b8326b;font-weight:900;text-decoration:underline;
+ padding:6px 0;font-size:14px}
 </style></head><body><div class="wrap">
 <div class="brand"><img src="/logo-lso.png" alt="Logo Let's StudyOk">
   <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
@@ -52,7 +58,19 @@ small{opacity:.7}
 <div class="banner" id="banner"></div>
 <div class="card">
   <label>Password admin</label>
-  <input type="password" id="pass" placeholder="bawaan: admin123">
+  <div class="passwrap"><input type="password" id="pass" placeholder="password admin">
+  <button class="eye" type="button" onclick="toggleEye('pass',this)" title="Lihat/sembunyikan password">👁️</button></div>
+  <button class="linkbtn" type="button" onclick="$('resetBox').classList.toggle('hide')">🔑 Lupa password? Reset di sini</button>
+  <div id="resetBox" class="hide">
+    <label>Bukti reset: API key AI yang terdaftar di server (Gemini/OpenAI)</label>
+    <div class="passwrap"><input type="password" id="resetProof" placeholder="tempel API key-mu">
+    <button class="eye" type="button" onclick="toggleEye('resetProof',this)">👁️</button></div>
+    <label>Password admin baru (minimal 6 karakter)</label>
+    <div class="passwrap"><input type="password" id="resetNew" placeholder="password baru">
+    <button class="eye" type="button" onclick="toggleEye('resetNew',this)">👁️</button></div>
+    <button class="ai" type="button" onclick="resetPassword()">Reset Password</button>
+    <p><small>Reset hanya berhasil bila API key-nya cocok dengan yang terdaftar di server, jadi orang lain tidak bisa mengambil alih admin. Catatan: password hasil reset tersimpan di server; bila server deploy ulang, password kembali ke yang diatur di Vercel (ADMIN_PASSWORD).</small></p>
+  </div>
   <button onclick="load()">Masuk / Muat Soal</button>
   <div id="msg"></div>
 </div>
@@ -65,7 +83,7 @@ small{opacity:.7}
   <label>Penyedia</label>
   <select id="keyProvider"><option value="gemini">Gemini (gratis)</option><option value="openai">OpenAI</option></select>
   <label>API key</label>
-  <input type="password" id="keyValue" placeholder="tempel key di sini">
+  <div class="passwrap"><input type="password" id="keyValue" placeholder="tempel key di sini"><button class="eye" type="button" onclick="toggleEye('keyValue',this)">👁️</button></div>
   <button onclick="saveKey()">Simpan API Key</button>
 </div>
 <div class="card">
@@ -128,6 +146,20 @@ async function load(){
     <b>${q.subject==='japanese'?'🇯🇵':'🇬🇧'} ${q.tense}</b> <small>(${q.level||'UMUM'} • ${q.source||'manual'})</small><br>${q.question}<br>
     <small>${q.options.map((o,i)=>(i===q.answer?'✅ ':'')+'ABCD'[i]+'. '+o).join(' &nbsp; ')}</small><br>
     <button class="del" onclick="del(${q.id})">Hapus</button></div>`).join('');
+}
+function toggleEye(id,btn){
+  const el=$(id);const show=el.type==='password';
+  el.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';
+}
+async function resetPassword(){
+  const r=await fetch('/api/admin/reset-password',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    proof:$('resetProof').value,newPassword:$('resetNew').value})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){showBanner('✅ Password admin berhasil direset! Pakai password barumu untuk masuk.');
+    $('pass').value=$('resetNew').value;$('resetProof').value='';$('resetNew').value='';
+    $('resetBox').classList.add('hide');}
+  else showBanner('❌ Reset gagal: '+(j.error||'coba lagi'),false);
 }
 function showBanner(text,ok=true){
   const b=$('banner');b.textContent=text;
