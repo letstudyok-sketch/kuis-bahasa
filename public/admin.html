@@ -164,6 +164,12 @@ body{background:#f4f1ea}
   <label>Event yang akan datang</label><textarea id="kontenEvent" rows="4" style="width:100%"
    placeholder="Live Kuis 12 Tenses | Sabtu 19.30 WIB | Main bareng lawan Kiko, ada hadiah seru!"></textarea>
   <button onclick="saveKonten()">💾 Simpan Konten Web</button></div>
+  <div class="card"><h2>🖼️ Galeri Foto Kegiatan</h2>
+  <p><small>Pilih foto kegiatan (bisa banyak sekaligus). Foto otomatis dikompres, tersimpan permanen, dan langsung tampil di tab <b>Galeri</b> web LSO. Keterangan berlaku untuk semua foto yang dipilih kali ini.</small></p>
+  <label>Keterangan foto</label><input id="galeriKet" placeholder="mis. Kopdar belajar bareng, Jambi">
+  <label>Pilih foto</label><input id="galeriFile" type="file" accept="image/*" multiple>
+  <button onclick="uploadGaleri()">📤 Upload Foto ke Galeri</button>
+  <div id="galeriList" style="margin-top:16px"></div></div>
   <div class="card"><h2>👥 Member Terdaftar (<span id="memberTotal">0</span>)</h2>
   <div class="stats" id="members"><p>Masuk sebagai admin dulu untuk melihat member.</p></div></div>
   <div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
@@ -186,7 +192,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   side.innerHTML='<div class="side-title">PANEL ADMIN LSO</div>';
   const main=document.createElement('div');main.className='maincol';
   const labels=['🔐 Login Admin','🔑 API Key AI','🤖 Buat Soal AI','✍️ Soal Manual',
-    '🌐 Konten Web','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
+    '🌐 Konten Web','🖼️ Galeri Foto','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
   cards.forEach((card,i)=>{
     card.classList.add('panel');if(i===0)card.classList.add('active');
     const b=document.createElement('button');
@@ -370,4 +376,42 @@ async function saveKey(){
 async function del(id){
   await fetch('/api/admin/questions/'+id,{method:'DELETE',headers:H()});load();
 }
+</script><script>
+async function kompresFoto(file){
+  const bmp=await createImageBitmap(file);
+  const skala=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*skala);c.height=Math.round(bmp.height*skala);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.82);
+}
+async function muatGaleri(){
+  const list=document.getElementById('galeriList');if(!list)return;
+  const foto=await (await fetch('/api/galeri')).json().catch(()=>[]);
+  list.innerHTML=foto.length?foto.map(f=>
+   `<div style="display:inline-block;margin:6px;text-align:center;vertical-align:top">
+    <img src="${f.src}" style="width:150px;height:110px;object-fit:cover;border-radius:14px"><br>
+    <small>${String(f.ket||'').replace(/</g,'&lt;')}</small><br>
+    <button onclick="hapusFoto('${f.id}')">🗑️ Hapus</button></div>`).join('')
+   :'<p>Belum ada foto di galeri.</p>';
+}
+async function uploadGaleri(){
+  const files=[...document.getElementById('galeriFile').files];
+  if(!files.length){showBanner('❌ Pilih foto dulu ya',false);return;}
+  const ket=document.getElementById('galeriKet').value;
+  const foto=[];
+  for(const f of files) foto.push({src:await kompresFoto(f),ket});
+  const r=await fetch('/api/admin/galeri',{method:'POST',
+    headers:{'Content-Type':'application/json','x-admin-password':document.getElementById('pass').value},
+    body:JSON.stringify({foto})});
+  const d=await r.json().catch(()=>({}));
+  showBanner(r.ok?`✅ ${d.ditambah} foto sudah ditambahkan ke galeri!`:'❌ '+(d.error||'gagal upload'),r.ok);
+  if(r.ok){document.getElementById('galeriFile').value='';muatGaleri();}
+}
+async function hapusFoto(id){
+  if(!confirm('Hapus foto ini dari galeri?'))return;
+  await fetch('/api/admin/galeri/'+id,{method:'DELETE',headers:{'x-admin-password':document.getElementById('pass').value}});
+  muatGaleri();
+}
+muatGaleri();
 </script></body></html>
