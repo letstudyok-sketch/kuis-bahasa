@@ -50,6 +50,28 @@ small{opacity:.7}
  font-size:18px;box-shadow:0 3px 0 #2b2140}
 .linkbtn{background:none;border:none;color:#b8326b;font-weight:900;text-decoration:underline;
  padding:6px 0;font-size:14px}
+
+/* ===== Panel admin profesional ===== */
+body{background:#f4f1ea}
+.wrap{max-width:1240px}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start;margin-top:16px}
+.sidebar{background:#2b2140;border-radius:20px;padding:16px 12px;position:sticky;top:16px;
+ box-shadow:0 8px 24px rgba(43,33,64,.25)}
+.sidebar .side-title{color:#ffc93c;font-weight:900;font-size:15px;letter-spacing:1px;
+ padding:4px 12px 12px}
+.sidebar button{display:block;width:100%;text-align:left;background:transparent;border:none;
+ color:#fff;font-weight:800;font-size:16px;padding:12px;border-radius:12px;cursor:pointer;
+ margin:3px 0;box-shadow:none}
+.sidebar button:hover{background:rgba(255,255,255,.12)}
+.sidebar button.active{background:#ff5d8f;color:#fff}
+.sidebar a{display:block;color:#ffc93c;font-weight:800;padding:12px;text-decoration:none}
+.panel{display:none}.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.maincol .card{margin-top:0}
+@media(max-width:820px){.layout{grid-template-columns:1fr}
+ .sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}
+ .sidebar .side-title{width:100%}
+ .sidebar button{width:auto;flex:1 1 42%}}
 </style></head><body><div class="wrap">
 <div class="brand"><img src="/logo-lso.png" alt="Logo Let's StudyOk">
   <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
@@ -135,6 +157,37 @@ small{opacity:.7}
   <p>Masuk sebagai admin dulu untuk melihat rekapnya.</p></div></div>
   <div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2><div id="list"></div></div>
 </div>
+<script>
+// Susun kartu admin menjadi panel samping
+document.addEventListener('DOMContentLoaded',()=>{
+  const wrap=document.querySelector('.wrap');
+  const cards=[...wrap.querySelectorAll(':scope > .card')];
+  const layout=document.createElement('div');layout.className='layout';
+  const side=document.createElement('div');side.className='sidebar';
+  side.innerHTML='<div class="side-title">PANEL ADMIN LSO</div>';
+  const main=document.createElement('div');main.className='maincol';
+  const labels=['🔐 Login Admin','🔑 API Key AI','🤖 Buat Soal AI','✍️ Soal Manual',
+    '🌐 Konten Web','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
+  cards.forEach((card,i)=>{
+    card.classList.add('panel');if(i===0)card.classList.add('active');
+    const b=document.createElement('button');
+    b.textContent=labels[i]||('Panel '+(i+1));
+    if(i===0)b.classList.add('active');
+    b.onclick=()=>{
+      cards.forEach(c=>c.classList.remove('active'));
+      side.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      card.classList.add('active');b.classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    };
+    side.appendChild(b);main.appendChild(card);
+  });
+  const back=document.createElement('a');back.href='/';back.textContent='🏠 Web LSO';
+  const game=document.createElement('a');game.href='/kuis';game.textContent='🎮 Game Kuis';
+  side.append(back,game);
+  layout.append(side,main);
+  wrap.appendChild(layout);
+});
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const H=()=>({'Content-Type':'application/json','x-admin-password':$('pass').value});
