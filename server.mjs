@@ -17,7 +17,7 @@ const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, '
 // Database permanen (Neon Postgres gratis via Vercel) bila DATABASE_URL ada;
 // tanpa itu, simpan ke file lokal seperti sebelumnya.
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-const cache = { soal:null, users:null, adminpass:null, apikeys:null };
+const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null };
 async function dbQuery(query, params=[]){
   const host = new URL(DB_URL).host;
   const r = await fetch(`https://${host}/sql`, { method:'POST',
@@ -202,8 +202,9 @@ export const handler = async (req, res) => {
   const p = url.pathname;
 
   // halaman
-  if (p === '/' || p === '/admin') {
-    const file = path.join(__dirname, 'public', p === '/' ? 'index.html' : 'admin.html');
+  if (p === '/' || p === '/admin' || p === '/kuis') {
+    const file = path.join(__dirname, 'public',
+      p === '/' ? 'web.html' : p === '/kuis' ? 'index.html' : 'admin.html');
     return fs.readFile(file, (e, d) => e ? send(res, 500, 'halaman tidak ditemukan', 'text/plain')
       : send(res, 200, d.toString(), MIME['.html']));
   }
@@ -211,6 +212,9 @@ export const handler = async (req, res) => {
     return fs.readFile(path.join(__dirname, 'public', 'logo-lso.png'),
       (e, d) => e ? send(res, 404, 'logo tidak ditemukan', 'text/plain')
         : (res.writeHead(200, { 'Content-Type': 'image/png' }), res.end(d)));
+  }
+  if (p === '/api/konten' && req.method === 'GET') {
+    return send(res, 200, cache.konten || { kegiatan:[], event:[] });
   }
   // ---- Member: daftar/login email+password ----
   const loadUsers=()=>cache.users||[];
@@ -275,6 +279,13 @@ export const handler = async (req, res) => {
   }
   if (p.startsWith('/api/admin/')) {
     if (!isAdmin(req)) return send(res, 401, { error: 'password admin salah' });
+    if (p === '/api/admin/konten' && req.method === 'POST') {
+      const b = await readBody(req);
+      cache.konten = { kegiatan: Array.isArray(b.kegiatan)?b.kegiatan:[],
+                       event: Array.isArray(b.event)?b.event:[] };
+      dbSet('konten', cache.konten);
+      return send(res, 200, { ok:true });
+    }
     if (p === '/api/admin/members' && req.method === 'GET') {
       const users=loadUsers().map(({name,email,joined,lastVisit,visits})=>
         ({name,email,joined,lastVisit,visits}));
