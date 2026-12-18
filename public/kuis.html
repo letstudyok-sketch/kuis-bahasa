@@ -91,8 +91,8 @@ button{font-family:inherit;cursor:pointer}
   <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
   <h1>🐱 KUIS BAHASA INGGRIS</h1>
 <div class="nav"><a class="game" href="/game">🎮 Semua Game</a></div><div class="levels hide" id="subjectBar">
-    <button data-subject="english" class="on">🇬🇧 Bahasa Inggris — Tenses</button>
-    <button data-subject="japanese">🇯🇵 Bahasa Jepang</button>
+    <button data-subject="english" class="on"><img src="https://flagcdn.com/w80/gb.png" alt="Inggris" style="width:30px;border-radius:5px;vertical-align:middle"> Bahasa Inggris — Tenses</button>
+    <button data-subject="japanese"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:30px;border-radius:5px;vertical-align:middle"> Bahasa Jepang</button>
   </div>
   <p class="sub" id="subText">Pilih mau latihan tenses yang mana?</p>
 
@@ -209,7 +209,7 @@ $('subjectBar').addEventListener('click',e=>{
   $('subText').textContent=subject==='japanese'
     ?'Pilih mau latihan bahasa Jepang yang mana?':'Pilih mau latihan tenses yang mana?';
   $('bubble').innerHTML=subject==='japanese'
-    ?'🇯🇵 <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!'
+    ?'<img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:30px;border-radius:5px;vertical-align:middle"> <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!'
     :'Halo! Aku <b>Kiko si Kucing Grammar</b> 😺 Pilih jenjang dan tenses-nya, lalu kita bertarung!';
   loadMenu();
 });
