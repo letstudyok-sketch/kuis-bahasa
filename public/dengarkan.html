@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dengarkan & Pilih — LSO</title><link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;
+background:linear-gradient(180deg,#ffe9f3,#fff7e0 55%,#e8f7ff);min-height:100vh;color:#2b2140}
+.wrap{max-width:640px;margin:auto;padding:16px}
+h1{text-align:center;font-size:30px;margin:8px 0}
+.card{background:#fff;border:4px solid #2b2140;border-radius:24px;padding:18px;
+box-shadow:0 8px 0 rgba(43,33,64,.15);margin-bottom:16px}
+.tabs{display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:3px solid #2b2140;border-radius:999px;
+padding:10px 18px;background:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(43,33,64,.2)}
+button:active{transform:translateY(3px);box-shadow:none}
+.tab.on{background:#ff5d8f;color:#fff}.lvl.on{background:#ffc93c}
+.stats{display:flex;justify-content:center;gap:16px;font-weight:900;font-size:18px;flex-wrap:wrap}
+#dengar{display:block;margin:14px auto;font-size:22px;background:#7c4dff;color:#fff;
+padding:16px 30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.pilihan{border:4px solid #2b2140;border-radius:20px;background:#fff;cursor:pointer;
+padding:18px 8px;text-align:center;font-weight:900;transition:transform .15s}
+.pilihan:hover{transform:scale(1.03)}
+.pilihan .em{font-size:52px;display:block}
+.pilihan .kt{font-size:19px}
+.pilihan.benar{background:#c8f7c5;border-color:#2e9e4f}
+.pilihan.salah{background:#ffd6d6;border-color:#d64545}
+#pesan{text-align:center;font-weight:900;font-size:19px;min-height:28px}
+a.back{display:block;text-align:center;font-weight:900;color:#2b2140;margin:10px}
+</style></head><body><div class="wrap">
+<h1>👂 Dengarkan & Pilih</h1>
+<div class="card">
+<div class="tabs">
+<button class="tab on" id="tabEn" onclick="pilihBahasa('en')"><img src="https://flagcdn.com/w80/gb.png" alt="Inggris" style="width:26px;border-radius:4px;vertical-align:middle"> Inggris</button>
+<button class="tab" id="tabJa" onclick="pilihBahasa('ja')"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:26px;border-radius:4px;vertical-align:middle"> Jepang</button>
+</div>
+<div class="tabs">
+<button class="lvl on" data-l="easy" onclick="pilihLevel('easy')">🟢 Easy · 5 nyawa</button>
+<button class="lvl" data-l="medium" onclick="pilihLevel('medium')">🟡 Medium · 3 nyawa</button>
+<button class="lvl" data-l="hard" onclick="pilihLevel('hard')">🔴 Hard · 2 nyawa</button>
+</div>
+<div class="stats"><span>⭐ Skor <span id="skor">0</span></span>
+<span>🔥 Streak <span id="streak">0</span></span>
+<span id="nyawa">❤️❤️❤️❤️❤️</span></div>
+<button id="dengar" onclick="dengar()">🔊 Dengarkan</button>
+<p id="pesan">Tekan Dengarkan, lalu pilih gambar yang benar!</p>
+<div class="grid" id="grid"></div>
+</div>
+<a class="back" href="/game">← Kembali ke Game</a>
+</div>
+<script>
+const KATA={
+en:[['cat','kucing','🐱'],['dog','anjing','🐶'],['fish','ikan','🐠'],['bird','burung','🐦'],
+['apple','apel','🍎'],['banana','pisang','🍌'],['book','buku','📚'],['school','sekolah','🏫'],
+['teacher','guru','🧑‍🏫'],['friend','teman','🧑‍🤝‍🧑'],['house','rumah','🏠'],['car','mobil','🚗'],
+['sun','matahari','☀️'],['moon','bulan','🌙'],['star','bintang','⭐'],['water','air','💧'],
+['flower','bunga','🌸'],['tree','pohon','🌳'],['rain','hujan','🌧️'],['snow','salju','❄️'],
+['train','kereta','🚆'],['plane','pesawat','✈️'],['phone','telepon','📱'],['clock','jam','🕐']],
+ja:[['ねこ','neko','kucing','🐱'],['いぬ','inu','anjing','🐶'],['さかな','sakana','ikan','🐠'],
+['とり','tori','burung','🐦'],['りんご','ringo','apel','🍎'],['みかん','mikan','jeruk','🍊'],
+['ほん','hon','buku','📚'],['がっこう','gakkou','sekolah','🏫'],['せんせい','sensei','guru','🧑‍🏫'],
+['ともだち','tomodachi','teman','🧑‍🤝‍🧑'],['いえ','ie','rumah','🏠'],['くるま','kuruma','mobil','🚗'],
+['たいよう','taiyou','matahari','☀️'],['つき','tsuki','bulan','🌙'],['ほし','hoshi','bintang','⭐'],
+['みず','mizu','air','💧'],['はな','hana','bunga','🌸'],['き','ki','pohon','🌳'],
+['あめ','ame','hujan','🌧️'],['ゆき','yuki','salju','❄️'],['でんしゃ','densha','kereta','🚆'],
+['ひこうき','hikouki','pesawat','✈️'],['でんわ','denwa','telepon','📱'],['とけい','tokei','jam','🕐']]};
+let bahasa='en',level='easy',jawaban=null,skor=0,streak=0,nyawa=5,kunci=false;
+const acak=a=>a.sort(()=>Math.random()-.5);
+let ac=null;function bunyi(f,d=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch{}}
+function bicara(teks,lang){try{const u=new SpeechSynthesisUtterance(teks);
+u.lang=lang;u.rate=level==='hard'?.95:.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}}
+function pilihBahasa(b){bahasa=b;
+document.getElementById('tabEn').classList.toggle('on',b==='en');
+document.getElementById('tabJa').classList.toggle('on',b==='ja');mulai();}
+function pilihLevel(l){level=l;
+document.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('on',x.dataset.l===l));mulai();}
+function tampilStats(){
+ document.getElementById('skor').textContent=skor;
+ document.getElementById('streak').textContent=streak;
+ document.getElementById('nyawa').textContent='❤️'.repeat(Math.max(0,nyawa))||'💔';}
+function mulai(){skor=0;streak=0;
+ nyawa=level==='easy'?5:level==='medium'?3:2;tampilStats();soalBaru();}
+function dengar(){if(jawaban)bicara(jawaban[0],bahasa==='ja'?'ja-JP':'en-US');}
+function soalBaru(){
+ kunci=false;
+ const pool=acak([...KATA[bahasa]]);
+ jawaban=pool[0];
+ const pilihan=acak(pool.slice(0,4));
+ const grid=document.getElementById('grid');grid.innerHTML='';
+ pilihan.forEach(k=>{
+  const d=document.createElement('div');d.className='pilihan';
+  const arti=bahasa==='ja'?k[2]:k[1],em=bahasa==='ja'?k[3]:k[2];
+  d.innerHTML='<span class="em">'+em+'</span>'+
+   (level==='easy'?'<span class="kt">'+arti+'</span>':'');
+  d.onclick=()=>jawab(d,k);grid.appendChild(d);});
+ document.getElementById('pesan').textContent='Tekan Dengarkan, lalu pilih gambar yang benar!';
+ dengar();
+}
+function jawab(el,k){
+ if(kunci)return;kunci=true;
+ const benar=k[0]===jawaban[0];
+ if(benar){
+  el.classList.add('benar');streak++;skor+=100;
+  bunyi(880,.2);setTimeout(()=>bunyi(1174,.25),120);
+  bicara(bahasa==='ja'?'すごい！':'Great job!',bahasa==='ja'?'ja-JP':'en-US');
+  document.getElementById('pesan').textContent=
+   (bahasa==='ja'?'すごい！ ':'Great job! ')+jawaban[0]+' = '+
+   (bahasa==='ja'?jawaban[2]:jawaban[1]);
+ }else{
+  el.classList.add('salah');streak=0;nyawa--;bunyi(220,.25);
+  document.querySelectorAll('.pilihan').forEach(d=>{
+   if(d.querySelector('.em').textContent===(bahasa==='ja'?jawaban[3]:jawaban[2]))
+    d.classList.add('benar');});
+  bicara(bahasa==='ja'?'だいじょうぶ！':'Keep going!',bahasa==='ja'?'ja-JP':'en-US');
+  document.getElementById('pesan').textContent=
+   'Yang benar: '+jawaban[0]+' = '+(bahasa==='ja'?jawaban[2]:jawaban[1]);
+ }
+ tampilStats();
+ if(nyawa<=0){
+  document.getElementById('pesan').textContent=
+   '🏁 Selesai! Skor akhir '+skor+'. Ganti level atau bahasa untuk main lagi!';
+  return;
+ }
+ setTimeout(soalBaru,1700);
+}
+mulai();
+</script></body></html>
