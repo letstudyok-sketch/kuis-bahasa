@@ -28,6 +28,11 @@ a.back{display:inline-block;margin:14px;color:#7c3aed;font-weight:800;text-decor
 <button id="tabHira" class="on" onclick="setJenis('hira')">あ Hiragana</button>
 <button id="tabKata" onclick="setJenis('kata')">ア Katakana</button>
 </div>
+<div class="tabs" style="margin-top:8px">
+<button id="lvlEasy" class="on" onclick="setLevel('easy')">🟢 Easy • 5 nyawa • 50:50 2×</button>
+<button id="lvlMedium" onclick="setLevel('medium')">🟡 Medium • 3 nyawa • 50:50 1×</button>
+<button id="lvlHard" onclick="setLevel('hard')">🔴 Hard • 2 nyawa • tanpa bantuan</button>
+</div>
 <div class="quiz">
 <div class="big" id="huruf">あ</div>
 <div class="opts" id="opts"></div>
@@ -42,13 +47,22 @@ a.back{display:inline-block;margin:14px;color:#7c3aed;font-weight:800;text-decor
 <script>
 const HIRA=[['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],['や','ya'],['ゆ','yu'],['よ','yo'],['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],['わ','wa'],['を','wo'],['ん','n']];
 const KATA=[['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],['ヤ','ya'],['ユ','yu'],['ヨ','yo'],['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],['ワ','wa'],['ヲ','wo'],['ン','n']];
-let jenis='hira',idx=0,skor=0,streak=0,terjawab=false,nyawa=5,bantuan=2;
+let jenis='hira',idx=0,skor=0,streak=0,terjawab=false,nyawa=5,bantuan=2,level='easy';
+const LEVEL={easy:{nyawa:5,bantuan:2},medium:{nyawa:3,bantuan:1},hard:{nyawa:2,bantuan:0}};
+function setLevel(l){level=l;
+ ['Easy','Medium','Hard'].forEach(n=>document.getElementById('lvl'+n)
+   .classList.toggle('on',n.toLowerCase()===l));
+ skor=0;streak=0;nyawa=LEVEL[l].nyawa;bantuan=LEVEL[l].bantuan;gambarNyawa();
+ document.getElementById('skor').textContent=0;document.getElementById('streak').textContent=0;
+ const b=document.getElementById('btn5050');
+ b.disabled=bantuan<=0;b.textContent='🆘 Bantuan 50:50 ('+bantuan+'×)';
+ baru();}
 const daftar=()=>jenis==='hira'?HIRA:KATA;
 function setJenis(j){jenis=j;
   document.getElementById('tabHira').classList.toggle('on',j==='hira');
   document.getElementById('tabKata').classList.toggle('on',j==='kata');baru();}
 function gambarNyawa(){document.getElementById('nyawa').textContent=
- '❤️'.repeat(Math.max(0,nyawa))+'🖤'.repeat(Math.max(0,5-nyawa));}
+ '❤️'.repeat(Math.max(0,nyawa))+'🖤'.repeat(Math.max(0,LEVEL[level].nyawa-nyawa));}
 function bantuan5050(){if(terjawab||bantuan<=0)return;bantuan--;
  document.getElementById('btn5050').textContent='🆘 Bantuan 50:50 ('+bantuan+'×)';
  if(bantuan<=0)document.getElementById('btn5050').disabled=true;
@@ -87,9 +101,9 @@ function pilih(i,btn){if(terjawab)return;terjawab=true;const d=daftar();
   document.getElementById('skor').textContent=skor;
   document.getElementById('streak').textContent=streak;
   if(nyawa<=0){document.getElementById('hasil').textContent+=' 💀 Nyawa habis! Skor akhir '+skor+'. Mulai lagi ya!';
-    skor=0;streak=0;nyawa=5;bantuan=2;gambarNyawa();
+    skor=0;streak=0;nyawa=LEVEL[level].nyawa;bantuan=LEVEL[level].bantuan;gambarNyawa();
     document.getElementById('skor').textContent=0;document.getElementById('streak').textContent=0;
-    const b=document.getElementById('btn5050');b.disabled=false;b.textContent='🆘 Bantuan 50:50 (2×)';}}
+    const b=document.getElementById('btn5050');b.disabled=bantuan<=0;b.textContent='🆘 Bantuan 50:50 ('+bantuan+'×)';}}
 function dengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[idx][0]);
   u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
   if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
