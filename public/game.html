@@ -34,5 +34,31 @@ a.back{display:inline-block;margin:10px 0 34px;color:#7c3aed;font-weight:800;tex
 <p>Huruf ini dibaca apa? Pilih dari 4 pilihan, kumpulkan skor dan streak terpanjangmu!</p>
 <span class="pill">Main Tebak ↗</span></a>
 </div>
+<div style="max-width:640px;margin:10px auto 30px;padding:0 20px">
+<h2 style="font-family:Georgia,serif;font-size:32px">🏆 Peringkat <span class="grad">Pemain Kuis</span></h2>
+<div>
+<button id="tabEn" onclick="muatPeringkat('english')" style="border:2px solid #c4b5fd;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin:4px;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff">🇬🇧 Bahasa Inggris</button>
+<button id="tabJp" onclick="muatPeringkat('japanese')" style="border:2px solid #c4b5fd;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin:4px;background:#fff;color:#7c3aed">🇯🇵 Bahasa Jepang</button>
+</div>
+<div id="peringkat" style="background:#fff;border:1px solid #e6defc;border-radius:28px;padding:20px;margin-top:16px;box-shadow:0 18px 44px rgba(124,58,237,.10)">Memuat peringkat…</div>
+</div>
 <a class="back" href="/">🏠 Kembali ke Web LSO</a>
+<script>
+function muatPeringkat(subject){
+  const en=document.getElementById('tabEn'),jp=document.getElementById('tabJp');
+  const on=subject==='english'?en:jp,off=subject==='english'?jp:en;
+  on.style.background='linear-gradient(90deg,#7c3aed,#2563eb)';on.style.color='#fff';
+  off.style.background='#fff';off.style.color='#7c3aed';
+  fetch('/api/peringkat?subject='+subject).then(r=>r.json()).then(list=>{
+    const el=document.getElementById('peringkat');
+    if(!list.length){el.innerHTML='Belum ada yang main. Jadilah peringkat pertama! 🎮';return;}
+    const medali=['🥇','🥈','🥉'];
+    el.innerHTML=list.map((x,i)=>
+      `<div style="display:flex;justify-content:space-between;padding:10px 6px;border-bottom:1px solid #f0ebff;font-weight:${i<3?900:700}">
+       <span>${medali[i]||(i+1)+'.'} ${String(x.nama).replace(/[<>&"]/g,'')}</span>
+       <span>${x.skor} / ${x.total} poin</span></div>`).join('');
+  }).catch(()=>{document.getElementById('peringkat').textContent='Peringkat belum bisa dimuat.';});
+}
+muatPeringkat('english');
+</script>
 </body></html>
