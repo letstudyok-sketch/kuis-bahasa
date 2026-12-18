@@ -335,6 +335,54 @@ export const handler = async (req, res) => {
         ({name,email,joined,lastVisit,visits}));
       return send(res, 200, users);
     }
+    if (p === '/api/admin/members' && req.method === 'POST') {
+      const b = await readBody(req);
+      const email = String(b.email||'').trim().toLowerCase();
+      const name = String(b.name||'').trim();
+      const pw = String(b.password||'');
+      if (!name) return send(res,400,{error:'nama wajib diisi'});
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+        return send(res,400,{error:'format email tidak valid'});
+      if (pw.length<6) return send(res,400,{error:'password minimal 6 karakter'});
+      const users=loadUsers();
+      if (users.some(x=>x.email===email))
+        return send(res,400,{error:'email sudah terdaftar'});
+      users.push({name,email,hash:userHash(email,pw),joined:new Date().toISOString(),
+        lastVisit:null,visits:0,token:crypto.randomUUID()});
+      saveUsers(users);
+      return send(res,201,{ok:true,total:users.length});
+    }
+    if (p.startsWith('/api/admin/members/') && req.method === 'PUT') {
+      const emailLama = decodeURIComponent(p.split('/').pop()).toLowerCase();
+      const b = await readBody(req);
+      const users=loadUsers();
+      const u=users.find(x=>x.email===emailLama);
+      if(!u) return send(res,404,{error:'member tidak ditemukan'});
+      const name=String(b.name||'').trim();
+      const email=String(b.email||emailLama).trim().toLowerCase();
+      if(!name) return send(res,400,{error:'nama wajib diisi'});
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+        return send(res,400,{error:'format email tidak valid'});
+      if(email!==emailLama && users.some(x=>x.email===email))
+        return send(res,400,{error:'email sudah dipakai member lain'});
+      u.name=name;
+      if(email!==emailLama){ u.email=email; u.token=crypto.randomUUID(); }
+      if(b.password){
+        if(String(b.password).length<6)
+          return send(res,400,{error:'password minimal 6 karakter'});
+        u.hash=userHash(u.email,String(b.password));
+      } else if(email!==emailLama){
+        return send(res,400,{error:'ganti email wajib sekalian isi password baru'});
+      }
+      saveUsers(users);
+      return send(res,200,{ok:true});
+    }
+    if (p.startsWith('/api/admin/members/') && req.method === 'DELETE') {
+      const email = decodeURIComponent(p.split('/').pop()).toLowerCase();
+      const users=loadUsers().filter(x=>x.email!==email);
+      saveUsers(users);
+      return send(res,200,{ok:true,total:users.length});
+    }
     if (p === '/api/admin/change-password' && req.method === 'POST') {
       const b = await readBody(req);
       if (!b.newPassword || String(b.newPassword).length < 6)
