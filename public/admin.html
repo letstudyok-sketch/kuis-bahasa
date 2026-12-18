@@ -170,6 +170,21 @@ body{background:#f4f1ea}
   <label>Pilih foto</label><input id="galeriFile" type="file" accept="image/*" multiple>
   <button onclick="uploadGaleri()">📤 Upload Foto ke Galeri</button>
   <div id="galeriList" style="margin-top:16px"></div></div>
+  <div class="card"><h2>🧩 Susun Kalimat Inggris</h2>
+  <p><small>Tambah soal susun kalimat bahasa Inggris, manual atau generate AI. Soal langsung tampil di game <b>Susun Kalimat Inggris</b> sesuai levelnya, di samping 30 soal bawaan.</small></p>
+  <label>Level</label>
+  <select id="susunLevel"><option value="easy">🟢 Easy</option><option value="medium">🟡 Medium</option><option value="hard">🔴 Hard</option></select>
+  <label>Kalimat bahasa Inggris yang benar</label>
+  <input id="susunKalimat" placeholder="mis. I love learning English">
+  <label>Arti bahasa Indonesia</label>
+  <input id="susunArti" placeholder="mis. Saya suka belajar bahasa Inggris">
+  <label>Emoji gambar ilustrasi</label>
+  <input id="susunGambar" placeholder="mis. 📚" maxlength="4">
+  <button onclick="tambahSusun()">➕ Tambah Soal Manual</button>
+  <label>Jumlah soal AI</label>
+  <input id="susunJumlah" type="number" value="5" min="1" max="20">
+  <button onclick="generateSusun()">🤖 Generate Soal AI</button>
+  <div id="susunList" style="margin-top:16px"></div></div>
   <div class="card"><h2>👥 Member Terdaftar (<span id="memberTotal">0</span>)</h2>
   <div class="stats" id="members"><p>Masuk sebagai admin dulu untuk melihat member.</p></div></div>
   <div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
@@ -192,7 +207,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   side.innerHTML='<div class="side-title">PANEL ADMIN LSO</div>';
   const main=document.createElement('div');main.className='maincol';
   const labels=['🔐 Login Admin','🔑 API Key AI','🤖 Buat Soal AI','✍️ Soal Manual',
-    '🌐 Konten Web','🖼️ Galeri Foto','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
+    '🌐 Konten Web','🖼️ Galeri Foto','🧩 Susun Inggris','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
   cards.forEach((card,i)=>{
     card.classList.add('panel');if(i===0)card.classList.add('active');
     const b=document.createElement('button');
@@ -414,4 +429,38 @@ async function hapusFoto(id){
   muatGaleri();
 }
 muatGaleri();
+
+async function muatSusun(){
+  const r=await fetch('/api/admin/susun-inggris',{headers:{'x-admin-password':$('pass').value}});
+  const el=document.getElementById('susunList');
+  if(!r.ok){el.innerHTML='<p>Masuk sebagai admin dulu untuk melihat soal susun.</p>';return;}
+  const list=await r.json();
+  if(!list.length){el.innerHTML='<p>Belum ada soal tambahan. 30 soal bawaan tetap tampil di game.</p>';return;}
+  el.innerHTML='<p><b>'+list.length+' soal tambahan</b></p>'+list.map(x=>
+    `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee">
+     <span>${x.gambar||'🧩'} <b>[${x.level}]</b> ${String(x.kalimat).replace(/[<>&"]/g,'')} <small>(${String(x.arti||'').replace(/[<>&"]/g,'')}) • ${x.source}</small></span>
+     <button onclick="hapusSusun('${x.id}')">🗑️</button></div>`).join('');
+}
+async function tambahSusun(){
+  const r=await fetch('/api/admin/susun-inggris',{method:'POST',headers:H(),
+    body:JSON.stringify({level:$('susunLevel').value,kalimat:$('susunKalimat').value,
+      arti:$('susunArti').value,gambar:$('susunGambar').value})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){showBanner('✅ 1 soal susun kalimat sudah ditambahkan! ('+$('susunLevel').value+')');
+    $('susunKalimat').value='';$('susunArti').value='';muatSusun();}
+  else showBanner('❌ Soal gagal ditambahkan: '+(j.error||'coba lagi'),false);
+}
+async function generateSusun(){
+  showBanner('🤖 AI sedang membuat soal susun kalimat…');
+  const r=await fetch('/api/admin/generate-susun-inggris',{method:'POST',headers:H(),
+    body:JSON.stringify({level:$('susunLevel').value,count:Number($('susunJumlah').value)||5})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){showBanner('✅ '+j.added+' soal susun kalimat sudah ditambahkan! ('+$('susunLevel').value+' • ai)');muatSusun();}
+  else showBanner('❌ Soal gagal ditambahkan: '+(j.error||'coba lagi'),false);
+}
+async function hapusSusun(id){
+  await fetch('/api/admin/susun-inggris/'+id,{method:'DELETE',
+    headers:{'x-admin-password':$('pass').value}});
+  muatSusun();
+}
 </script></body></html>
