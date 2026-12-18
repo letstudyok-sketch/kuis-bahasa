@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balapan Mengetik Kata — LSO</title><link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;
+background:linear-gradient(180deg,#2b2140,#4a3577 55%,#7c4dff);min-height:100vh;color:#fff}
+.wrap{max-width:640px;margin:auto;padding:16px}
+h1{text-align:center;font-size:30px;margin:8px 0}
+.tabs{display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:3px solid #2b2140;border-radius:999px;
+padding:10px 18px;background:#fff;color:#2b2140;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+button:active{transform:translateY(3px);box-shadow:none}
+.tab.on{background:#ffc93c}.lvl.on{background:#7ee08a}
+.stats{display:flex;justify-content:center;gap:16px;font-weight:900;font-size:18px;flex-wrap:wrap}
+#arena{position:relative;height:440px;background:rgba(255,255,255,.08);
+border:4px solid #fff;border-radius:24px;overflow:hidden;margin:12px 0}
+#tanah{position:absolute;left:0;right:0;bottom:0;height:34px;background:#2e9e4f;
+border-top:4px dashed #fff;text-align:center;font-size:20px;line-height:30px}
+.jatuh{position:absolute;transform:translateX(-50%);background:#fff;color:#2b2140;
+border:3px solid #2b2140;border-radius:999px;padding:5px 14px;font-weight:900;
+font-size:19px;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.jatuh .arti{display:block;font-size:12px;color:#888;text-align:center}
+.jatuh.ketik{background:#fff3b0}
+#input{width:100%;font:inherit;font-size:22px;font-weight:800;text-align:center;
+padding:14px;border:4px solid #2b2140;border-radius:18px;outline:none}
+#pesan{text-align:center;font-weight:900;font-size:19px;min-height:28px}
+a.back{display:block;text-align:center;font-weight:900;color:#ffc93c;margin:10px}
+</style></head><body><div class="wrap">
+<h1>🏁 Balapan Mengetik Kata</h1>
+<div class="tabs">
+<button class="tab on" id="tabEn" onclick="pilihBahasa('en')"><img src="https://flagcdn.com/w80/gb.png" alt="Inggris" style="width:26px;border-radius:4px;vertical-align:middle"> Inggris</button>
+<button class="tab" id="tabJa" onclick="pilihBahasa('ja')"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:26px;border-radius:4px;vertical-align:middle"> Jepang (romaji)</button>
+</div>
+<div class="tabs">
+<button class="lvl on" data-l="easy" onclick="pilihLevel('easy')">🟢 Easy · 5 nyawa</button>
+<button class="lvl" data-l="medium" onclick="pilihLevel('medium')">🟡 Medium · 3 nyawa</button>
+<button class="lvl" data-l="hard" onclick="pilihLevel('hard')">🔴 Hard · 2 nyawa</button>
+</div>
+<div class="stats"><span>⭐ Skor <span id="skor">0</span></span>
+<span>🔥 Streak <span id="streak">0</span></span>
+<span id="nyawa">❤️❤️❤️❤️❤️</span></div>
+<div id="arena"><div id="tanah">🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱</div></div>
+<input id="input" placeholder="Ketik kata yang jatuh di sini…" autocomplete="off"
+ autocapitalize="none" autocorrect="off" spellcheck="false">
+<p id="pesan">Ketik kata sebelum menyentuh tanah!</p>
+<p style="text-align:center"><button onclick="mulai()">▶️ Mulai / Ulangi</button></p>
+<a class="back" href="/game">← Kembali ke Game</a>
+</div>
+<script>
+const KATA={
+en:[['cat','kucing'],['dog','anjing'],['fish','ikan'],['bird','burung'],['apple','apel'],
+['book','buku'],['school','sekolah'],['teacher','guru'],['friend','teman'],['house','rumah'],
+['water','air'],['flower','bunga'],['happy','senang'],['morning','pagi'],['thank','terima kasih'],
+['banana','pisang'],['computer','komputer'],['language','bahasa'],['beautiful','indah'],
+['tomorrow','besok'],['yesterday','kemarin'],['breakfast','sarapan'],['elephant','gajah'],
+['butterfly','kupu-kupu'],['adventure','petualangan'],['knowledge','pengetahuan']],
+ja:[['neko','ねこ kucing'],['inu','いぬ anjing'],['sakana','さかな ikan'],['tori','とり burung'],
+['ringo','りんご apel'],['hon','ほん buku'],['gakkou','がっこう sekolah'],['sensei','せんせい guru'],
+['tomodachi','ともだち teman'],['ie','いえ rumah'],['mizu','みず air'],['hana','はな bunga'],
+['ohayou','おはよう selamat pagi'],['arigatou','ありがとう terima kasih'],
+['konnichiwa','こんにちは halo'],['sayounara','さようなら selamat tinggal'],
+['densha','でんしゃ kereta'],['hikouki','ひこうき pesawat'],['sakura','さくら bunga sakura'],
+['gakusei','がくせい pelajar'],['nihongo','にほんご bahasa Jepang'],['tabemono','たべもの makanan'],
+['nomimono','のみもの minuman'],['toshokan','としょかん perpustakaan'],
+['ryokou','りょこう perjalanan'],['benkyou','べんきょう belajar']]};
+let bahasa='en',level='easy',aktif=[],skor=0,streak=0,nyawa=5,main=false,
+spawnTimer=null,raf=null,terakhir=0,kecepatan=45,jeda=2200;
+const arena=document.getElementById('arena'),input=document.getElementById('input');
+let ac=null;function bunyi(f,d=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch{}}
+function bicara(teks,lang){try{const u=new SpeechSynthesisUtterance(teks);
+u.lang=lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}}
+function pilihBahasa(b){bahasa=b;
+document.getElementById('tabEn').classList.toggle('on',b==='en');
+document.getElementById('tabJa').classList.toggle('on',b==='ja');mulai();}
+function pilihLevel(l){level=l;
+document.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('on',x.dataset.l===l));mulai();}
+function tampilStats(){
+ document.getElementById('skor').textContent=skor;
+ document.getElementById('streak').textContent=streak;
+ document.getElementById('nyawa').textContent='❤️'.repeat(Math.max(0,nyawa))||'💔';}
+function mulai(){
+ aktif.forEach(a=>a.el.remove());aktif=[];
+ skor=0;streak=0;main=true;
+ nyawa=level==='easy'?5:level==='medium'?3:2;
+ kecepatan=level==='easy'?42:level==='medium'?62:88;
+ jeda=level==='easy'?2300:level==='medium'?1800:1400;
+ tampilStats();input.value='';input.focus();
+ document.getElementById('pesan').textContent='Ketik kata sebelum menyentuh tanah!';
+ clearInterval(spawnTimer);cancelAnimationFrame(raf);
+ spawn();spawnTimer=setInterval(spawn,jeda);
+ terakhir=performance.now();raf=requestAnimationFrame(gerak);
+}
+function spawn(){
+ if(!main)return;
+ const pool=KATA[bahasa].filter(k=>!aktif.some(a=>a.kata===k[0]));
+ if(!pool.length)return;
+ const k=pool[Math.floor(Math.random()*pool.length)];
+ const el=document.createElement('div');el.className='jatuh';
+ el.innerHTML=k[0]+'<span class="arti">'+k[1]+'</span>';
+ el.style.left=(14+Math.random()*72)+'%';el.style.top='-50px';
+ arena.appendChild(el);
+ aktif.push({kata:k[0],el,y:-50});
+}
+function gerak(t){
+ if(!main)return;
+ const dt=Math.min(.05,(t-terakhir)/1000);terakhir=t;
+ const batas=arena.clientHeight-92;
+ for(const a of [...aktif]){
+  a.y+=kecepatan*dt;a.el.style.top=a.y+'px';
+  if(a.y>=batas){
+   a.el.remove();aktif=aktif.filter(x=>x!==a);
+   nyawa--;streak=0;tampilStats();bunyi(196,.3);
+   document.getElementById('pesan').textContent='💥 "'+a.kata+'" menyentuh tanah!';
+   if(nyawa<=0)return selesai();
+  }
+ }
+ raf=requestAnimationFrame(gerak);
+}
+function selesai(){
+ main=false;clearInterval(spawnTimer);cancelAnimationFrame(raf);
+ aktif.forEach(a=>a.el.remove());aktif=[];
+ document.getElementById('pesan').textContent=
+  '🏁 Selesai! Skor akhir '+skor+'. Klik Mulai untuk balapan lagi!';
+ bicara(bahasa==='ja'?'よくがんばったね！':'Great job! Keep going!',
+        bahasa==='ja'?'ja-JP':'en-US');
+}
+input.addEventListener('input',()=>{
+ const v=input.value.trim().toLowerCase();
+ aktif.forEach(a=>a.el.classList.toggle('ketik',!!v&&a.kata.startsWith(v)));
+ const hit=aktif.find(a=>a.kata===v);
+ if(!hit)return;
+ hit.el.remove();aktif=aktif.filter(x=>x!==hit);
+ streak++;skor+=100+Math.min(50,streak*5);
+ kecepatan+=level==='hard'?2.2:1.4;
+ tampilStats();input.value='';
+ bunyi(880,.15);setTimeout(()=>bunyi(1174,.2),100);
+ document.getElementById('pesan').textContent=
+  bahasa==='ja'?'すごい！ +'+(100+Math.min(50,streak*5)):'Great job! +'+(100+Math.min(50,streak*5));
+ if(streak%10===0)bicara(bahasa==='ja'?'すばらしい！':'Excellent!',
+                          bahasa==='ja'?'ja-JP':'en-US');
+});
+mulai();
+</script></body></html>
