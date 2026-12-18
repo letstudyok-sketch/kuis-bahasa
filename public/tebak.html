@@ -1,0 +1,67 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuis Tebak Huruf Jepang — Let's StudyOk</title>
+<link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#fbfaf7;color:#141433;text-align:center}
+header{padding:26px 16px 6px}header img{width:58px;height:58px;border-radius:50%}
+h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,44px);margin:8px 0 4px}
+.grad{background:linear-gradient(90deg,#7c3aed,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#4b4b6e;margin:0 0 16px}
+.tabs button,.btn{border:2px solid #c4b5fd;background:#fff;color:#7c3aed;border-radius:999px;
+ padding:11px 22px;font-weight:800;font-size:16px;cursor:pointer;margin:4px}
+.tabs button.on,.btn.primary{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border-color:transparent}
+.quiz{background:#fff;border:3px solid #e6defc;border-radius:28px;padding:26px;max-width:520px;margin:18px auto;
+ box-shadow:0 18px 44px rgba(124,58,237,.10)}
+.big{font-size:130px;line-height:1.15}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opts button{padding:18px;font-size:24px;font-weight:900;border:2px solid #c4b5fd;background:#fff;border-radius:18px;cursor:pointer;color:#141433}
+.opts button.benar{background:#dcfce7;border-color:#22c55e}
+.opts button.salah{background:#fee2e2;border-color:#ef4444}
+#hasil{font-size:21px;font-weight:900;min-height:32px;margin-top:14px}
+a.back{display:inline-block;margin:14px;color:#7c3aed;font-weight:800;text-decoration:none}
+</style></head><body>
+<header><img src="/logo-lso.png" alt="Logo LSO">
+<h1>Kuis <span class="grad">Tebak Huruf Jepang</span></h1>
+<p class="sub">Huruf ini dibaca apa? Pilih jawaban yang benar!</p></header>
+<div class="tabs">
+<button id="tabHira" class="on" onclick="setJenis('hira')">あ Hiragana</button>
+<button id="tabKata" onclick="setJenis('kata')">ア Katakana</button>
+</div>
+<div class="quiz">
+<div class="big" id="huruf">あ</div>
+<div class="opts" id="opts"></div>
+<div id="hasil"></div>
+<p style="font-weight:800">Skor: <span id="skor">0</span> • 🔥 Streak: <span id="streak">0</span></p>
+<button class="btn" id="btnDengar" onclick="dengar()" disabled style="opacity:.45">🔊 Dengar (setelah jawab)</button>
+<button class="btn primary" onclick="baru()">➡️ Soal Berikutnya</button>
+</div>
+<a class="back" href="/game">🎮 Semua Game</a> <a class="back" href="/">🏠 Web LSO</a>
+<script>
+const HIRA=[['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],['や','ya'],['ゆ','yu'],['よ','yo'],['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],['わ','wa'],['を','wo'],['ん','n']];
+const KATA=[['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],['ヤ','ya'],['ユ','yu'],['ヨ','yo'],['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],['ワ','wa'],['ヲ','wo'],['ン','n']];
+let jenis='hira',idx=0,skor=0,streak=0,terjawab=false;
+const daftar=()=>jenis==='hira'?HIRA:KATA;
+function setJenis(j){jenis=j;
+  document.getElementById('tabHira').classList.toggle('on',j==='hira');
+  document.getElementById('tabKata').classList.toggle('on',j==='kata');baru();}
+function baru(){terjawab=false;const d=daftar();idx=Math.floor(Math.random()*d.length);
+  document.getElementById('huruf').textContent=d[idx][0];
+  document.getElementById('hasil').textContent='';const bd=document.getElementById('btnDengar');bd.disabled=true;bd.style.opacity=.45;
+  const p=new Set([idx]);while(p.size<4)p.add(Math.floor(Math.random()*d.length));
+  document.getElementById('opts').innerHTML=[...p].sort(()=>Math.random()-0.5)
+    .map(i=>`<button onclick="pilih(${i},this)">${d[i][1]}</button>`).join('');}
+function pilih(i,btn){if(terjawab)return;terjawab=true;const d=daftar();
+  if(i===idx){btn.classList.add('benar');skor+=10;streak++;
+    document.getElementById('hasil').textContent='✅ Benar! '+d[idx][0]+' dibaca '+d[idx][1];}
+  else{btn.classList.add('salah');streak=0;
+    document.getElementById('hasil').textContent='❌ Yang benar '+d[idx][1]+' ('+d[idx][0]+')';
+    document.querySelectorAll('#opts button').forEach(b=>{if(b.textContent===d[idx][1])b.classList.add('benar');});}
+  const bd=document.getElementById('btnDengar');bd.disabled=false;bd.style.opacity=1;
+  document.getElementById('skor').textContent=skor;
+  document.getElementById('streak').textContent=streak;dengar();}
+function dengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[idx][0]);
+  u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
+  if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+baru();
+</script></body></html>
