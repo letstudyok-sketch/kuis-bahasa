@@ -17,7 +17,7 @@ const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, '
 // Database permanen (Neon Postgres gratis via Vercel) bila DATABASE_URL ada;
 // tanpa itu, simpan ke file lokal seperti sebelumnya.
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null, skor:null };
+const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null, skor:null, susunInggris:null };
 async function dbQuery(query, params=[]){
   const host = new URL(DB_URL).host;
   const r = await fetch(`https://${host}/sql`, { method:'POST',
@@ -269,6 +269,9 @@ export const handler = async (req, res) => {
     if (tense && tense !== 'all') list = list.filter(q => q.tense === tense);
     return send(res, 200, list);
   }
+  if (p === '/api/susun-inggris' && req.method === 'GET') {
+    return send(res, 200, cache.susunInggris || []);
+  }
   if (p === '/api/peringkat' && req.method === 'GET') {
     const subject = url.searchParams.get('subject') === 'japanese' ? 'japanese' : 'english';
     const list = (cache.skor || []).filter(x => x.subject === subject)
@@ -366,6 +369,78 @@ export const handler = async (req, res) => {
       cache.apikeys=keys; dbSet('apikeys',keys);
       try{fs.writeFileSync(KEYS_FILE, JSON.stringify(keys, null, 2));}catch{}
       return send(res, 200, { ok: true, ai: geminiKey() ? 'Gemini aktif' : openaiKey() ? 'OpenAI aktif' : 'template offline' });
+    }
+    if (p === '/api/admin/susun-inggris' && req.method === 'GET') {
+      return send(res, 200, cache.susunInggris || []);
+    }
+    if (p === '/api/admin/susun-inggris' && req.method === 'POST') {
+      const b = await readBody(req);
+      const level = ['easy','medium','hard'].includes(b.level) ? b.level : 'easy';
+      const kalimat = String(b.kalimat||'').trim();
+      if (kalimat.split(/\s+/).length < 2)
+        return send(res, 400, { error: 'kalimat minimal 2 kata' });
+      const item = { id: Date.now()+Math.random(), level, kalimat,
+        arti: String(b.arti||'').trim(), gambar: String(b.gambar||'🧩').trim() || '🧩',
+        source: 'manual' };
+      cache.susunInggris = [...(cache.susunInggris||[]), item];
+      dbSet('susunInggris', cache.susunInggris);
+      return send(res, 201, { ok:true, added:1, total:cache.susunInggris.length });
+    }
+    if (p.startsWith('/api/admin/susun-inggris/') && req.method === 'DELETE') {
+      const id = p.split('/').pop();
+      cache.susunInggris = (cache.susunInggris||[]).filter(x=>String(x.id)!==id);
+      dbSet('susunInggris', cache.susunInggris);
+      return send(res, 200, { ok:true, total:cache.susunInggris.length });
+    }
+    if (p === '/api/admin/generate-susun-inggris' && req.method === 'POST') {
+      const b = await readBody(req);
+      const level = ['easy','medium','hard'].includes(b.level) ? b.level : 'easy';
+      const count = Math.min(20, Math.max(1, Number(b.count)||5));
+      const desc = level==='easy' ? 'kalimat sederhana 3-5 kata untuk pemula'
+        : level==='medium' ? 'kalimat 6-8 kata tingkat menengah'
+        : 'kalimat kompleks 8-12 kata tingkat lanjut';
+      const prompt = `Buat ${count} soal susun kalimat bahasa Inggris: ${desc}. ` +
+        `Setiap soal: kalimat bahasa Inggris yang benar, arti bahasa Indonesia, dan satu emoji ilustrasi yang cocok. ` +
+        `Balas HANYA JSON array: [{"kalimat":"...","arti":"...","gambar":"🐱"}]`;
+      try {
+        let text='';
+        if (geminiKey()) {
+          const models=['gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.0-flash'];
+          const errors=[];
+          for (const model of models) {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=`+geminiKey(),
+              {method:'POST',headers:{'Content-Type':'application/json'},
+               body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+            const j = await r.json().catch(()=>({}));
+            text = j.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (text) break;
+            errors.push(model+': '+(j.error?.message||('HTTP '+r.status)));
+          }
+          if (!text) throw new Error('Gemini menolak — '+errors.join(' | '));
+        } else if (openaiKey()) {
+          const r = await fetch('https://api.openai.com/v1/chat/completions',
+            {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+openaiKey()},
+             body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:prompt}]})});
+          const j = await r.json().catch(()=>({}));
+          text = j.choices?.[0]?.message?.content || '';
+          if (!text) throw new Error('OpenAI menolak — '+(j.error?.message||('HTTP '+r.status)));
+        } else return send(res, 400, { error: 'API key AI belum ada, isi dulu di kartu API Key AI' });
+        const m = text.match(/\[[\s\S]*\]/);
+        if (!m) throw new Error('AI tidak mengembalikan JSON');
+        let arr=null;
+        const cleaned=m[0].replace(/,\s*([}\]])/g,'$1');
+        try{arr=JSON.parse(cleaned);}catch{}
+        if(!Array.isArray(arr)){arr=[];
+          for(const om of cleaned.matchAll(/\{[^{}]*\}/g)){
+            try{const o=JSON.parse(om[0]);if(o.kalimat)arr.push(o);}catch{}}}
+        const items=arr.filter(o=>o&&o.kalimat).slice(0,count).map(o=>({
+          id:Date.now()+Math.random(),level,kalimat:String(o.kalimat).trim(),
+          arti:String(o.arti||'').trim(),gambar:String(o.gambar||'🧩').trim()||'🧩',source:'ai'}));
+        if(!items.length) throw new Error('JSON dari AI rusak, coba Generate lagi');
+        cache.susunInggris=[...(cache.susunInggris||[]),...items];
+        dbSet('susunInggris',cache.susunInggris);
+        return send(res,201,{ok:true,added:items.length,total:cache.susunInggris.length});
+      } catch(e){ return send(res,500,{error:'Generator gagal: '+e.message}); }
     }
     if (p === '/api/admin/generate' && req.method === 'POST') {
       const b = await readBody(req);
