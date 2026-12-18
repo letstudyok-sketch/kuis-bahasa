@@ -183,9 +183,12 @@ function beep(f,d=.15,type='sine',delay=0,vol=.12){
 const sndClick=()=>beep(660,.07,'triangle',0,.08);
 const sndRight=()=>{beep(784,.14,'triangle');beep(988,.14,'triangle',.1);beep(1319,.22,'triangle',.2);};
 const sndWrong=()=>{beep(220,.25,'sawtooth',0,.07);beep(165,.35,'sawtooth',.16,.07);};
-const SEMANGAT_BENAR=['Great job! Kamu hebat! 🎉','Excellent! Tepat sekali! ⭐','Mantap, lanjutkan! 🔥','Kiko bangga padamu! 🐱','Benar! Kamu makin jago! 💪'];
-const SEMANGAT_SALAH=['Tetap semangat! 💪','Hampir! Coba soal berikutnya ya! 🌱','Tidak apa-apa, dari salah kita belajar! 📚','You can do it! Kamu pasti bisa! 🔥','Kiko menyemangatimu, jangan menyerah! 🐱'];
+const SEMANGAT_BENAR=['すごい！','やった！','すばらしい！','よくできました！','がんばって！'];
+const SEMANGAT_SALAH=['だいじょうぶ！','がんばって！','つぎはできるよ！','あきらめないで！','よくがんばったね！'];
 const acakKata=a=>a[Math.floor(Math.random()*a.length)];
+const ucap=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.95;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
+ if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}};
 const sndFanfare=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',i*.13,.13));};
 document.addEventListener('click',e=>{if(e.target.closest('button'))sndClick();});
 
@@ -249,9 +252,9 @@ function answer(i,btn){
   opts[q.answer].classList.add('right');
   const box=$('mascotBox');box.classList.remove('happy','sad');void box.offsetWidth;
   if(i===q.answer){score+=100;box.classList.add('happy');confetti(36);sndRight();
-    $('bubble').innerHTML='🎉 <b>Benar!</b> '+acakKata(SEMANGAT_BENAR);}
+    const kb=acakKata(SEMANGAT_BENAR);$('bubble').innerHTML='🎉 <b>Benar!</b> '+kb;ucap(kb);}
   else{btn.classList.add('wrong');box.classList.add('sad');sndWrong();
-    $('bubble').innerHTML='💪 <b>Belum tepat.</b> '+acakKata(SEMANGAT_SALAH);}
+    const ks=acakKata(SEMANGAT_SALAH);$('bubble').innerHTML='💪 <b>Belum tepat.</b> '+ks;ucap(ks);}
   $('score').textContent=`⭐ ${score}`;
   $('expl').innerHTML=(i===q.answer?'✅ <b>Benar!</b> ':'❌ <b>Belum tepat.</b> ')+(q.explanation||'');
   $('expl').classList.remove('hide');
