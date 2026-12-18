@@ -33,18 +33,30 @@ a.back{display:inline-block;margin:14px;color:#7c3aed;font-weight:800;text-decor
 <div class="opts" id="opts"></div>
 <div id="hasil"></div>
 <p style="font-weight:800">Skor: <span id="skor">0</span> • 🔥 Streak: <span id="streak">0</span></p>
+<p style="font-weight:900;font-size:20px">Nyawa: <span id="nyawa">❤️❤️❤️❤️❤️</span></p>
 <button class="btn" id="btnDengar" onclick="dengar()" disabled style="opacity:.45">🔊 Dengar (setelah jawab)</button>
+<button class="btn" id="btn5050" onclick="bantuan5050()">🆘 Bantuan 50:50 (2×)</button>
 <button class="btn primary" onclick="baru()">➡️ Soal Berikutnya</button>
 </div>
 <a class="back" href="/game">🎮 Semua Game</a> <a class="back" href="/">🏠 Web LSO</a>
 <script>
 const HIRA=[['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],['や','ya'],['ゆ','yu'],['よ','yo'],['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],['わ','wa'],['を','wo'],['ん','n']];
 const KATA=[['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],['ヤ','ya'],['ユ','yu'],['ヨ','yo'],['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],['ワ','wa'],['ヲ','wo'],['ン','n']];
-let jenis='hira',idx=0,skor=0,streak=0,terjawab=false;
+let jenis='hira',idx=0,skor=0,streak=0,terjawab=false,nyawa=5,bantuan=2;
 const daftar=()=>jenis==='hira'?HIRA:KATA;
 function setJenis(j){jenis=j;
   document.getElementById('tabHira').classList.toggle('on',j==='hira');
   document.getElementById('tabKata').classList.toggle('on',j==='kata');baru();}
+function gambarNyawa(){document.getElementById('nyawa').textContent=
+ '❤️'.repeat(Math.max(0,nyawa))+'🖤'.repeat(Math.max(0,5-nyawa));}
+function bantuan5050(){if(terjawab||bantuan<=0)return;bantuan--;
+ document.getElementById('btn5050').textContent='🆘 Bantuan 50:50 ('+bantuan+'×)';
+ if(bantuan<=0)document.getElementById('btn5050').disabled=true;
+ const d=daftar();let buang=0;
+ const salah=[...document.querySelectorAll('#opts button')]
+   .filter(b=>b.textContent!==d[idx][1]&&b.style.visibility!=='hidden')
+   .sort(()=>Math.random()-0.5);
+ salah.slice(0,2).forEach(b=>b.style.visibility='hidden');}
 function baru(){terjawab=false;const d=daftar();idx=Math.floor(Math.random()*d.length);
   document.getElementById('huruf').textContent=d[idx][0];
   document.getElementById('hasil').textContent='';const bd=document.getElementById('btnDengar');bd.disabled=true;bd.style.opacity=.45;
@@ -68,12 +80,16 @@ const acakKata=a=>a[Math.floor(Math.random()*a.length)];
 function pilih(i,btn){if(terjawab)return;terjawab=true;const d=daftar();
   if(i===idx){btn.classList.add('benar');skor+=10;streak++;
     document.getElementById('hasil').textContent='✅ Benar! '+d[idx][0]+' dibaca '+d[idx][1]+' — '+acakKata(SEMANGAT_BENAR);sndBenar();ucap(document.getElementById('hasil').textContent.split('— ')[1]);}
-  else{btn.classList.add('salah');streak=0;
+  else{btn.classList.add('salah');streak=0;nyawa--;gambarNyawa();
     document.getElementById('hasil').textContent='❌ Yang benar '+d[idx][1]+' ('+d[idx][0]+') — '+acakKata(SEMANGAT_SALAH);sndSalah();ucap(document.getElementById('hasil').textContent.split('— ')[1]);
     document.querySelectorAll('#opts button').forEach(b=>{if(b.textContent===d[idx][1])b.classList.add('benar');});}
   const bd=document.getElementById('btnDengar');bd.disabled=false;bd.style.opacity=1;
   document.getElementById('skor').textContent=skor;
-  document.getElementById('streak').textContent=streak;}
+  document.getElementById('streak').textContent=streak;
+  if(nyawa<=0){document.getElementById('hasil').textContent+=' 💀 Nyawa habis! Skor akhir '+skor+'. Mulai lagi ya!';
+    skor=0;streak=0;nyawa=5;bantuan=2;gambarNyawa();
+    document.getElementById('skor').textContent=0;document.getElementById('streak').textContent=0;
+    const b=document.getElementById('btn5050');b.disabled=false;b.textContent='🆘 Bantuan 50:50 (2×)';}}
 function dengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[idx][0]);
   u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
   if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
