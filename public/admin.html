@@ -186,7 +186,14 @@ body{background:#f4f1ea}
   <button onclick="generateSusun()">🤖 Generate Soal AI</button>
   <div id="susunList" style="margin-top:16px"></div></div>
   <div class="card"><h2>👥 Member Terdaftar (<span id="memberTotal">0</span>)</h2>
-  <div class="stats" id="members"><p>Masuk sebagai admin dulu untuk melihat member.</p></div></div>
+  <p><small>Tambah, edit, reset password, dan hapus member. Ganti email wajib sekalian isi password baru.</small></p>
+  <label>Nama member</label><input id="memberNama" placeholder="mis. Budi">
+  <label>Email member</label><input id="memberEmail" placeholder="mis. budi@email.com">
+  <label>Password (wajib untuk member baru / reset / ganti email)</label>
+  <input id="memberPassword" type="text" placeholder="minimal 6 karakter">
+  <button onclick="simpanMember()">💾 Simpan Member</button>
+  <button onclick="batalEditMember()">↩️ Batal Edit</button>
+  <div class="stats" id="members" style="margin-top:16px"><p>Masuk sebagai admin dulu untuk melihat member.</p></div></div>
   <div class="card"><h2>📊 Rekap Soal per Kategori & Jenjang</h2><div class="stats" id="stats">
   <p>Masuk sebagai admin dulu untuk melihat rekapnya.</p></div></div>
   <div class="card"><h2>📚 Daftar Soal (<span id="total">0</span>)</h2>
@@ -325,8 +332,11 @@ async function loadMembers(){
   const ms=await r.json();
   $('memberTotal').textContent=ms.length;
   const fmt=t=>t?new Date(t).toLocaleString('id-ID'):'—';
-  $('members').innerHTML=ms.length?'<table><tr><th>Nama</th><th>Email</th><th>Daftar</th><th>Terakhir main</th><th>Kunjungan</th></tr>'+
-    ms.map(m=>`<tr><td>${m.name}</td><td>${m.email}</td><td>${fmt(m.joined)}</td><td>${fmt(m.lastVisit)}</td><td>${m.visits||1}</td></tr>`).join('')+'</table>'
+  window._members=ms;
+  $('members').innerHTML=ms.length?'<table><tr><th>Nama</th><th>Email</th><th>Daftar</th><th>Terakhir main</th><th>Kunjungan</th><th>Aksi</th></tr>'+
+    ms.map((m,i)=>`<tr><td>${String(m.name).replace(/[<>&"]/g,'')}</td><td>${m.email}</td><td>${fmt(m.joined)}</td><td>${fmt(m.lastVisit)}</td><td>${m.visits||0}</td>
+      <td><button onclick="editMember(${i})">✏️ Edit</button>
+      <button onclick="hapusMember(${i})">🗑️ Hapus</button></td></tr>`).join('')+'</table>'
     :'<p>Belum ada member terdaftar.</p>';
 }
 function renderStats(qs){
@@ -462,5 +472,33 @@ async function hapusSusun(id){
   await fetch('/api/admin/susun-inggris/'+id,{method:'DELETE',
     headers:{'x-admin-password':$('pass').value}});
   muatSusun();
+}
+
+let editEmailLama=null;
+function editMember(i){const m=window._members[i];if(!m)return;
+  editEmailLama=m.email;
+  $('memberNama').value=m.name;$('memberEmail').value=m.email;$('memberPassword').value='';
+  showBanner('✏️ Mengedit member '+m.name+' — ubah lalu klik Simpan Member.');
+  $('memberNama').scrollIntoView({behavior:'smooth',block:'center'});}
+function batalEditMember(){editEmailLama=null;
+  $('memberNama').value='';$('memberEmail').value='';$('memberPassword').value='';}
+async function simpanMember(){
+  const body={name:$('memberNama').value,email:$('memberEmail').value,
+    password:$('memberPassword').value};
+  const r=editEmailLama
+    ? await fetch('/api/admin/members/'+encodeURIComponent(editEmailLama),
+        {method:'PUT',headers:H(),body:JSON.stringify(body)})
+    : await fetch('/api/admin/members',{method:'POST',headers:H(),body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){showBanner(editEmailLama?'✅ Member berhasil diperbarui!':'✅ Member baru berhasil ditambahkan!');
+    batalEditMember();loadMembers();}
+  else showBanner('❌ Gagal menyimpan member: '+(j.error||'coba lagi'),false);
+}
+async function hapusMember(i){const m=window._members[i];if(!m)return;
+  if(!confirm('Hapus member '+m.name+' ('+m.email+')?'))return;
+  const r=await fetch('/api/admin/members/'+encodeURIComponent(m.email),
+    {method:'DELETE',headers:{'x-admin-password':$('pass').value}});
+  if(r.ok){showBanner('🗑️ Member '+m.name+' sudah dihapus.');loadMembers();}
+  else showBanner('❌ Gagal menghapus member.',false);
 }
 </script></body></html>
