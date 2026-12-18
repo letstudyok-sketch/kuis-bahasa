@@ -92,6 +92,8 @@ body{background:#f4f1ea}
 
 <div class="banner" id="banner"></div>
 <div class="card">
+  <label>Username admin</label>
+  <input id="adminUser" placeholder="username admin (kosongkan bila belum buat admin)">
   <label>Password admin</label>
   <div class="passwrap"><input type="password" id="pass" placeholder="password admin">
   <button class="eye" type="button" onclick="toggleEye('pass',this)" title="Lihat/sembunyikan password">👁️</button></div>
@@ -185,6 +187,13 @@ body{background:#f4f1ea}
   <input id="susunJumlah" type="number" value="5" min="1" max="20">
   <button onclick="generateSusun()">🤖 Generate Soal AI</button>
   <div id="susunList" style="margin-top:16px"></div></div>
+  <div class="card"><h2>🛡️ Kelola Admin</h2>
+  <p><small>Tambah admin lain dengan username + password sendiri. Setelah admin pertama dibuat, login wajib pakai username + password. Admin terakhir tidak bisa dihapus.</small></p>
+  <label>Username admin baru</label><input id="adminBaruUser" placeholder="mis. bayu">
+  <label>Password admin</label><input id="adminBaruPass" type="text" placeholder="minimal 6 karakter">
+  <button onclick="tambahAdmin()">➕ Tambah Admin</button>
+  <button onclick="muatAdmin()">🔄 Muat Daftar Admin</button>
+  <div id="adminList" style="margin-top:16px"></div></div>
   <div class="card"><h2>👥 Member Terdaftar (<span id="memberTotal">0</span>)</h2>
   <p><small>Tambah, edit, reset password, dan hapus member. Ganti email wajib sekalian isi password baru.</small></p>
   <label>Nama member</label><input id="memberNama" placeholder="mis. Budi">
@@ -214,7 +223,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   side.innerHTML='<div class="side-title">PANEL ADMIN LSO</div>';
   const main=document.createElement('div');main.className='maincol';
   const labels=['🔐 Login Admin','🔑 API Key AI','🤖 Buat Soal AI','✍️ Soal Manual',
-    '🌐 Konten Web','🖼️ Galeri Foto','🧩 Susun Inggris','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
+    '🌐 Konten Web','🖼️ Galeri Foto','🧩 Susun Inggris','🛡️ Kelola Admin','👥 Member','📊 Rekap Soal','📚 Daftar Soal'];
   cards.forEach((card,i)=>{
     card.classList.add('panel');if(i===0)card.classList.add('active');
     const b=document.createElement('button');
@@ -237,7 +246,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script>
 <script>
 const $=id=>document.getElementById(id);
-const H=()=>({'Content-Type':'application/json','x-admin-password':$('pass').value});
+const H=()=>({'Content-Type':'application/json','x-admin-password':$('pass').value,'x-admin-username':$('adminUser').value.trim()});
 async function fillCats(subject,sel){
   const list=await (await fetch('/api/tenses?subject='+subject)).json();
   $(sel).innerHTML=list.map(t=>`<option>${t.name}</option>`).join('');
@@ -321,13 +330,13 @@ async function saveKonten(){
     const a=l.split('|').map(x=>x.trim());
     return n===2?{judul:a[0]||'',isi:a[1]||''}:{judul:a[0]||'',waktu:a[1]||'',isi:a[2]||''};});
   const r=await fetch('/api/admin/konten',{method:'POST',
-    headers:{'Content-Type':'application/json','x-admin-password':$('pass').value},
+    headers:{'Content-Type':'application/json','x-admin-password':$('pass').value,'x-admin-username':$('adminUser').value.trim()},
     body:JSON.stringify({kegiatan:parse($('kontenKegiatan').value,2),
       event:parse($('kontenEvent').value,3)})});
   showBanner(r.ok?'✅ Konten web LSO tersimpan!':'❌ Gagal menyimpan konten web',r.ok);
 }
 async function loadMembers(){
-  const r=await fetch('/api/admin/members',{headers:{'x-admin-password':$('pass').value}});
+  const r=await fetch('/api/admin/members',{headers:{'x-admin-password':$('pass').value,'x-admin-username':$('adminUser').value.trim()}});
   if(!r.ok)return;
   const ms=await r.json();
   $('memberTotal').textContent=ms.length;
@@ -427,7 +436,7 @@ async function uploadGaleri(){
   const foto=[];
   for(const f of files) foto.push({src:await kompresFoto(f),ket});
   const r=await fetch('/api/admin/galeri',{method:'POST',
-    headers:{'Content-Type':'application/json','x-admin-password':document.getElementById('pass').value},
+    headers:{'Content-Type':'application/json','x-admin-password':document.getElementById('pass').value,'x-admin-username':document.getElementById('adminUser').value.trim()},
     body:JSON.stringify({foto})});
   const d=await r.json().catch(()=>({}));
   showBanner(r.ok?`✅ ${d.ditambah} foto sudah ditambahkan ke galeri!`:'❌ '+(d.error||'gagal upload'),r.ok);
@@ -435,13 +444,13 @@ async function uploadGaleri(){
 }
 async function hapusFoto(id){
   if(!confirm('Hapus foto ini dari galeri?'))return;
-  await fetch('/api/admin/galeri/'+id,{method:'DELETE',headers:{'x-admin-password':document.getElementById('pass').value}});
+  await fetch('/api/admin/galeri/'+id,{method:'DELETE',headers:{'x-admin-password':document.getElementById('pass').value,'x-admin-username':document.getElementById('adminUser').value.trim()}});
   muatGaleri();
 }
 muatGaleri();
 
 async function muatSusun(){
-  const r=await fetch('/api/admin/susun-inggris',{headers:{'x-admin-password':$('pass').value}});
+  const r=await fetch('/api/admin/susun-inggris',{headers:{'x-admin-password':$('pass').value,'x-admin-username':$('adminUser').value.trim()}});
   const el=document.getElementById('susunList');
   if(!r.ok){el.innerHTML='<p>Masuk sebagai admin dulu untuk melihat soal susun.</p>';return;}
   const list=await r.json();
@@ -470,7 +479,7 @@ async function generateSusun(){
 }
 async function hapusSusun(id){
   await fetch('/api/admin/susun-inggris/'+id,{method:'DELETE',
-    headers:{'x-admin-password':$('pass').value}});
+    headers:{'x-admin-password':$('pass').value,'x-admin-username':$('adminUser').value.trim()}});
   muatSusun();
 }
 
@@ -497,8 +506,46 @@ async function simpanMember(){
 async function hapusMember(i){const m=window._members[i];if(!m)return;
   if(!confirm('Hapus member '+m.name+' ('+m.email+')?'))return;
   const r=await fetch('/api/admin/members/'+encodeURIComponent(m.email),
-    {method:'DELETE',headers:{'x-admin-password':$('pass').value}});
+    {method:'DELETE',headers:{'x-admin-password':$('pass').value,'x-admin-username':$('adminUser').value.trim()}});
   if(r.ok){showBanner('🗑️ Member '+m.name+' sudah dihapus.');loadMembers();}
   else showBanner('❌ Gagal menghapus member.',false);
+}
+
+async function muatAdmin(){
+  const r=await fetch('/api/admin/admins',{headers:H()});
+  const el=document.getElementById('adminList');
+  if(!r.ok){el.innerHTML='<p>Masuk sebagai admin dulu untuk mengelola admin.</p>';return;}
+  const list=await r.json();window._admins=list;
+  el.innerHTML=list.length?'<p><b>'+list.length+' admin terdaftar</b></p>'+list.map((a,i)=>
+    `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee">
+     <span>🛡️ <b>${a.username}</b></span>
+     <span><button onclick="resetAdmin(${i})">🔑 Reset Password</button>
+     <button onclick="hapusAdmin(${i})">🗑️ Hapus</button></span></div>`).join('')
+    :'<p>Belum ada admin username. Login masih pakai password saja. Tambah admin pertama di atas.</p>';
+}
+async function tambahAdmin(){
+  const r=await fetch('/api/admin/admins',{method:'POST',headers:H(),
+    body:JSON.stringify({username:$('adminBaruUser').value,password:$('adminBaruPass').value})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){showBanner('✅ Admin '+$('adminBaruUser').value.trim().toLowerCase()+' berhasil ditambahkan!');
+    $('adminBaruUser').value='';$('adminBaruPass').value='';muatAdmin();}
+  else showBanner('❌ Gagal menambah admin: '+(j.error||'coba lagi'),false);
+}
+async function resetAdmin(i){const a=window._admins[i];if(!a)return;
+  const pw=prompt('Password baru untuk admin '+a.username+' (minimal 6 karakter):');
+  if(!pw)return;
+  const r=await fetch('/api/admin/admins/'+encodeURIComponent(a.username),
+    {method:'PUT',headers:H(),body:JSON.stringify({password:pw})});
+  const j=await r.json().catch(()=>({}));
+  showBanner(r.ok?'✅ Password admin '+a.username+' berhasil direset!':
+    '❌ Gagal reset password: '+(j.error||'coba lagi'),r.ok);
+}
+async function hapusAdmin(i){const a=window._admins[i];if(!a)return;
+  if(!confirm('Hapus admin '+a.username+'?'))return;
+  const r=await fetch('/api/admin/admins/'+encodeURIComponent(a.username),
+    {method:'DELETE',headers:H()});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){showBanner('🗑️ Admin '+a.username+' sudah dihapus.');muatAdmin();}
+  else showBanner('❌ Gagal menghapus admin: '+(j.error||'coba lagi'),false);
 }
 </script></body></html>
