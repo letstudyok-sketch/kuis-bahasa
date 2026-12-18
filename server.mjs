@@ -390,7 +390,7 @@ export const handler = async (req, res) => {
       return send(res,200,{ok:true,total:users.length});
     }
     if (p === '/api/admin/admins' && req.method === 'GET') {
-      return send(res,200,(cache.admins||[]).map(a=>({username:a.username,created:a.created})));
+      return send(res,200,(cache.admins||[]).map(a=>({username:a.username,created:a.created,password:a.pw||null})));
     }
     if (p === '/api/admin/admins' && req.method === 'POST') {
       const b=await readBody(req);
@@ -402,7 +402,7 @@ export const handler = async (req, res) => {
       cache.admins=cache.admins||[];
       if(cache.admins.some(a=>a.username===username))
         return send(res,400,{error:'username admin sudah ada'});
-      cache.admins.push({username,hash:hashPass(pw),created:new Date().toISOString()});
+      cache.admins.push({username,hash:hashPass(pw),pw,created:new Date().toISOString()});
       dbSet('admins',cache.admins);
       return send(res,201,{ok:true,total:cache.admins.length});
     }
@@ -413,7 +413,7 @@ export const handler = async (req, res) => {
       if(!a) return send(res,404,{error:'admin tidak ditemukan'});
       if(String(b.password||'').length<6)
         return send(res,400,{error:'password baru minimal 6 karakter'});
-      a.hash=hashPass(String(b.password));
+      a.hash=hashPass(String(b.password)); a.pw=String(b.password);
       dbSet('admins',cache.admins);
       return send(res,200,{ok:true});
     }
