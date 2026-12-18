@@ -103,16 +103,16 @@ function gambarNyawa(){document.getElementById('nyawa').textContent=
 function setLevel(l){level=l;
  ['Easy','Medium','Hard'].forEach(n=>document.getElementById('lvl'+n)
   .classList.toggle('on',n.toLowerCase()===l));
- skor=0;streak=0;nyawa=LEVEL[l].nyawa;urutan=acak([...Array(10).keys()]);
+ skor=0;streak=0;nyawa=LEVEL[l].nyawa;urutan=acak([...Array(SOAL[l].length).keys()]);
  document.getElementById('skor').textContent=0;
  document.getElementById('streak').textContent=0;gambarNyawa();baru();}
 function baru(){terjawab=false;pilihan=[];
- if(!urutan.length)urutan=acak([...Array(10).keys()]);
+ if(!urutan.length)urutan=acak([...Array(SOAL[level].length).keys()]);
  idx=urutan.pop();
  const [kalimat,arti,gambar]=SOAL[level][idx];
  document.getElementById('gambar').textContent=gambar;
  document.getElementById('arti').textContent='"'+arti+'"';
- document.getElementById('nomor').textContent='Soal level '+level+' • sisa '+(urutan.length+1)+' dari 10 soal';
+ document.getElementById('nomor').textContent='Soal level '+level+' • sisa '+(urutan.length+1)+' dari '+SOAL[level].length+' soal';
  document.getElementById('hasil').textContent='';
  gambarSlot();
  const kata=acak(kalimat.split(' ').map((h,i)=>({h,i})));
@@ -149,5 +149,8 @@ function cek(){if(terjawab)return;
  document.getElementById('skor').textContent=skor;
  document.getElementById('streak').textContent=streak;
 }
-urutan=acak([...Array(10).keys()]);baru();
+fetch('/api/susun-inggris').then(r=>r.json()).then(list=>{
+  (list||[]).forEach(x=>{if(SOAL[x.level])SOAL[x.level].push([x.kalimat,x.arti||'',x.gambar||'🧩']);});
+  urutan=acak([...Array(SOAL[level].length).keys()]);baru();
+}).catch(()=>{urutan=acak([...Array(10).keys()]);baru();});
 </script></body></html>
