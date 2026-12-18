@@ -91,8 +91,8 @@ button{font-family:inherit;cursor:pointer}
   <div class="bt"><b>LET'S STUDY. OK!</b><span>#The first step to a better life</span></div></div>
   <h1>🐱 KUIS BAHASA JEPANG</h1>
 <div class="nav"><a class="game" href="/game">🎮 Semua Game</a></div><div class="levels hide" id="subjectBar">
-    <button data-subject="english" class="on">🇬🇧 Bahasa Inggris — Tenses</button>
-    <button data-subject="japanese">🇯🇵 Bahasa Jepang</button>
+    <button data-subject="english" class="on"><img src="https://flagcdn.com/w80/gb.png" alt="Inggris" style="width:30px;border-radius:5px;vertical-align:middle"> Bahasa Inggris — Tenses</button>
+    <button data-subject="japanese"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:30px;border-radius:5px;vertical-align:middle"> Bahasa Jepang</button>
   </div>
   <p class="sub" id="subText">Pilih mau latihan bahasa Jepang yang mana?</p>
 <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0">
@@ -133,7 +133,7 @@ button{font-family:inherit;cursor:pointer}
       <rect x="58" y="128" width="44" height="30" rx="5" fill="#17bebb" stroke="#2b2140" stroke-width="3" transform="rotate(-4 80 143)"/>
       <text x="80" y="149" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" transform="rotate(-4 80 143)">ABC</text>
     </g>
-  </svg><div class="name-tag">KIKO 🐱</div></div><div class="bubble" id="bubble">🇯🇵 <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!</div></div><div class="card auth" id="authCard">
+  </svg><div class="name-tag">KIKO 🐱</div></div><div class="bubble" id="bubble"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:30px;border-radius:5px;vertical-align:middle"> <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!</div></div><div class="card auth" id="authCard">
   <h2 style="margin:4px 0">👋 Daftar / Login Dulu Yuk!</h2>
   <p style="margin:4px 0">Biar tercatat sebagai member LSO dan bisa main lawan Kiko 🐱</p>
   <input id="authName" placeholder="Nama kamu (untuk daftar)">
@@ -213,8 +213,8 @@ $('subjectBar').addEventListener('click',e=>{
   $('subText').textContent=subject==='japanese'
     ?'Pilih mau latihan bahasa Jepang yang mana?':'Pilih mau latihan tenses yang mana?';
   $('bubble').innerHTML=subject==='japanese'
-    ?'🇯🇵 <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!'
-    :'🇯🇵 <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!';
+    ?'<img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:30px;border-radius:5px;vertical-align:middle"> <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!'
+    :'<img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:30px;border-radius:5px;vertical-align:middle"> <b>Nihongo!</b> Kita latihan hiragana, katakana, kosakata, dan partikel. Ganbatte!';
   loadMenu();
 });
 $('levelBar').addEventListener('click',e=>{
