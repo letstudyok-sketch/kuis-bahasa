@@ -202,9 +202,9 @@ export const handler = async (req, res) => {
   const p = url.pathname;
 
   // halaman
-  if (p === '/' || p === '/admin' || p === '/kuis' || p === '/menulis' || p === '/game') {
+  if (p === '/' || p === '/admin' || p === '/kuis' || p === '/menulis' || p === '/game' || p === '/tebak') {
     const file = path.join(__dirname, 'public',
-      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : p === '/menulis' ? 'menulis.html' : p === '/game' ? 'game.html' : 'admin.html');
+      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : p === '/menulis' ? 'menulis.html' : p === '/game' ? 'game.html' : p === '/tebak' ? 'tebak.html' : 'admin.html');
     return fs.readFile(file, (e, d) => e ? send(res, 500, 'halaman tidak ditemukan', 'text/plain')
       : send(res, 200, d.toString(), MIME['.html']));
   }
