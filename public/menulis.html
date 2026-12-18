@@ -38,7 +38,6 @@ a.back{display:inline-block;margin:18px;color:#7c3aed;font-weight:800;text-decor
 <button id="tabHira" class="on" onclick="setJenis('hira')">あ Hiragana</button>
 <button id="tabKata" onclick="setJenis('kata')">ア Katakana</button>
 </div>
-<div class="layout"><div>
 <div class="info">Huruf: <span id="huruf">あ</span> dibaca <span class="romaji" id="romaji">a</span></div>
 <canvas id="papan" width="340" height="340"></canvas>
 <div id="hasil"></div><div class="stars" id="bintang"></div>
@@ -49,18 +48,8 @@ a.back{display:inline-block;margin:18px;color:#7c3aed;font-weight:800;text-decor
 <button class="btn" onclick="acak()">🎲 Huruf Acak</button>
 <button class="btn" onclick="berikut()">➡️ Berikutnya</button>
 </div>
-</div>
-<div class="quiz"><h2 style="font-family:Georgia,serif;margin:4px 0">Kuis <span class="grad">Tebak Huruf</span></h2>
-<p class="sub">Huruf ini dibaca apa?</p>
-<div class="big" id="qHuruf">あ</div>
-<div class="opts" id="qOpts"></div>
-<div id="qHasil" style="font-size:20px;font-weight:900;min-height:30px;margin-top:12px"></div>
-<p style="font-weight:800">Skor: <span id="qSkor">0</span> • 🔥 Streak: <span id="qStreak">0</span></p>
-<button class="btn" onclick="qDengar()">🔊 Dengar</button>
-<button class="btn primary" onclick="qBaru()">➡️ Soal Berikutnya</button>
-</div></div>
 <div class="pick" id="daftar"></div>
-<a class="back" href="/">🏠 Web LSO</a> <a class="back" href="/kuis">🎮 KUIS LSO</a>
+<a class="back" href="/game">🎮 Semua Game</a> <a class="back" href="/">🏠 Web LSO</a>
 <script>
 const HIRA=[['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],['や','ya'],['ゆ','yu'],['よ','yo'],['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],['わ','wa'],['を','wo'],['ん','n']];
 const KATA=[['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],['ヤ','ya'],['ユ','yu'],['ヨ','yo'],['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],['ワ','wa'],['ヲ','wo'],['ン','n']];
@@ -90,79 +79,4 @@ function buatDaftar(){
 function setJenis(j){jenis=j;idx=0;
   document.getElementById('tabHira').classList.toggle('on',j==='hira');
   document.getElementById('tabKata').classList.toggle('on',j==='kata');
-  let qIdx=0,qSkor=0,qStreak=0,qJawab=false;
-function qBaru(){qJawab=false;const d=daftar();qIdx=Math.floor(Math.random()*d.length);
-  document.getElementById('qHuruf').textContent=d[qIdx][0];
-  document.getElementById('qHasil').textContent='';
-  const pilihan=new Set([qIdx]);
-  while(pilihan.size<4)pilihan.add(Math.floor(Math.random()*d.length));
-  const arr=[...pilihan].sort(()=>Math.random()-0.5);
-  document.getElementById('qOpts').innerHTML=arr.map(i=>
-    `<button onclick="qPilih(${i},this)">${d[i][1]}</button>`).join('');}
-function qPilih(i,btn){if(qJawab)return;qJawab=true;const d=daftar();
-  if(i===qIdx){btn.classList.add('benar');qSkor+=10;qStreak++;
-    document.getElementById('qHasil').textContent='✅ Benar! '+d[qIdx][0]+' dibaca '+d[qIdx][1];}
-  else{btn.classList.add('salah');qStreak=0;
-    document.getElementById('qHasil').textContent='❌ Yang benar '+d[qIdx][1]+' ('+d[qIdx][0]+')';
-    document.querySelectorAll('#qOpts button').forEach(b=>{if(b.textContent===d[qIdx][1])b.classList.add('benar');});}
-  document.getElementById('qSkor').textContent=qSkor;
-  document.getElementById('qStreak').textContent=qStreak;qDengar();}
-function qDengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[qIdx][0]);
-  u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
-  if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
-buatDaftar();tampil();qBaru();}
-function dengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[idx][0]);u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
-function berikut(){idx=(idx+1)%daftar().length;tampil();dengar();}
-function acak(){idx=Math.floor(Math.random()*daftar().length);tampil();dengar();}
-function pos(e){const r=cv.getBoundingClientRect();
-  return [(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*340/r.height];}
-cv.addEventListener('pointerdown',e=>{menggambar=true;adaCoretan=true;
-  const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{if(!menggambar)return;const [x,y]=pos(e);
-  ctx.strokeStyle='#141433';ctx.lineWidth=13;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.lineTo(x,y);ctx.stroke();});
-['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>menggambar=false));
-function cek(){
-  if(!adaCoretan){document.getElementById('hasil').textContent='Tulis dulu hurufnya ya ✍️';return;}
-  const off=document.createElement('canvas');off.width=off.height=340;
-  const octx=off.getContext('2d');gambarPanduan(octx,'#000');
-  const guide=octx.getImageData(0,0,340,340).data;
-  const mine=ctx.getImageData(0,0,340,340).data;
-  let target=0,kena=0,coretan=0,melenceng=0;
-  for(let i=0;i<guide.length;i+=16){
-    const g=guide[i+3]>40 && guide[i]<80;
-    const m=mine[i]<90 && mine[i+1]<90 && mine[i+2]<110;
-    if(g){target++;if(m)kena++;}
-    if(m){coretan++;if(!g)melenceng++;}
-  }
-  const cakupan=target?kena/target:0;
-  const rapi=coretan?1-Math.min(1,melenceng/coretan):0;
-  const skor=Math.max(0,Math.min(100,Math.round((cakupan*0.75+rapi*0.25)*100)));
-  const bintang=skor>=85?3:skor>=65?2:skor>=45?1:0;
-  document.getElementById('bintang').textContent='⭐'.repeat(bintang)+'☆'.repeat(3-bintang);
-  document.getElementById('hasil').textContent=
-    `Skor ${skor}/100 — `+(skor>=85?'Hebat, mirip banget! 🎉':skor>=65?'Bagus! Sedikit lagi rapi 💪':
-    skor>=45?'Lumayan, coba ikuti panduannya lebih pelan 🙂':'Terus latihan ya, kamu pasti bisa! 🌱');
-}
-let qIdx=0,qSkor=0,qStreak=0,qJawab=false;
-function qBaru(){qJawab=false;const d=daftar();qIdx=Math.floor(Math.random()*d.length);
-  document.getElementById('qHuruf').textContent=d[qIdx][0];
-  document.getElementById('qHasil').textContent='';
-  const pilihan=new Set([qIdx]);
-  while(pilihan.size<4)pilihan.add(Math.floor(Math.random()*d.length));
-  const arr=[...pilihan].sort(()=>Math.random()-0.5);
-  document.getElementById('qOpts').innerHTML=arr.map(i=>
-    `<button onclick="qPilih(${i},this)">${d[i][1]}</button>`).join('');}
-function qPilih(i,btn){if(qJawab)return;qJawab=true;const d=daftar();
-  if(i===qIdx){btn.classList.add('benar');qSkor+=10;qStreak++;
-    document.getElementById('qHasil').textContent='✅ Benar! '+d[qIdx][0]+' dibaca '+d[qIdx][1];}
-  else{btn.classList.add('salah');qStreak=0;
-    document.getElementById('qHasil').textContent='❌ Yang benar '+d[qIdx][1]+' ('+d[qIdx][0]+')';
-    document.querySelectorAll('#qOpts button').forEach(b=>{if(b.textContent===d[qIdx][1])b.classList.add('benar');});}
-  document.getElementById('qSkor').textContent=qSkor;
-  document.getElementById('qStreak').textContent=qStreak;qDengar();}
-function qDengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[qIdx][0]);
-  u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
-  if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
-buatDaftar();tampil();qBaru();
-</script></body></html>
+  </script></body></html>
