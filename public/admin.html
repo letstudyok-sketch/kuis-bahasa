@@ -518,7 +518,10 @@ async function muatAdmin(){
   const list=await r.json();window._admins=list;
   el.innerHTML=list.length?'<p><b>'+list.length+' admin terdaftar</b></p>'+list.map((a,i)=>
     `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee">
-     <span>🛡️ <b>${a.username}</b></span>
+     <span>🛡️ <b>${a.username}</b><br><small>Password:
+       <span id="pwAdmin${i}">${a.password?'••••••':'tidak tersimpan, reset dulu'}</span>
+       ${a.password?`<button type="button" onclick="lihatPwAdmin(${i},this)">👁️</button>`:''}
+       </small></span>
      <span><button onclick="resetAdmin(${i})">🔑 Reset Password</button>
      <button onclick="hapusAdmin(${i})">🗑️ Hapus</button></span></div>`).join('')
     :'<p>Belum ada admin username. Login masih pakai password saja. Tambah admin pertama di atas.</p>';
@@ -548,4 +551,10 @@ async function hapusAdmin(i){const a=window._admins[i];if(!a)return;
   if(r.ok){showBanner('🗑️ Admin '+a.username+' sudah dihapus.');muatAdmin();}
   else showBanner('❌ Gagal menghapus admin: '+(j.error||'coba lagi'),false);
 }
+
+function lihatPwAdmin(i,btn){const a=window._admins[i];if(!a||!a.password)return;
+  const el=document.getElementById('pwAdmin'+i);
+  const tampil=el.textContent==='••••••';
+  el.textContent=tampil?a.password:'••••••';
+  btn.textContent=tampil?'🙈':'👁️';}
 </script></body></html>
