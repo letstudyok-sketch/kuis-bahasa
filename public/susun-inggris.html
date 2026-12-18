@@ -1,0 +1,153 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Susun Kalimat Inggris — Let's StudyOk</title>
+<link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#fbfaf7;color:#141433;text-align:center}
+header{padding:26px 16px 6px}header img{width:58px;height:58px;border-radius:50%}
+h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,44px);margin:8px 0 4px}
+.grad{background:linear-gradient(90deg,#7c3aed,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#4b4b6e;margin:0 0 16px}
+.tabs button,.btn{border:2px solid #c4b5fd;background:#fff;color:#7c3aed;border-radius:999px;padding:11px 22px;font-weight:800;font-size:16px;cursor:pointer;margin:4px}
+.tabs button.on,.btn.primary{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border-color:transparent}
+.card{background:#fff;border:3px solid #e6defc;border-radius:28px;padding:26px;max-width:640px;margin:18px auto;box-shadow:0 18px 44px rgba(124,58,237,.10)}
+.gambar{font-size:90px;line-height:1.2;background:linear-gradient(160deg,#ede9fe,#dbeafe);border-radius:24px;padding:14px}
+.arti{font-size:22px;font-weight:900;margin:14px 0 4px}
+.slot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0;min-height:56px;
+ border:3px dashed #c4b5fd;border-radius:20px;padding:12px;background:#faf8ff}
+.slot .kata{background:#ede9fe;border-radius:14px;padding:12px 16px;font-size:20px;font-weight:800;cursor:pointer}
+.keping{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.keping button{padding:12px 16px;font-size:20px;font-weight:800;border:2px solid #c4b5fd;background:#fff;border-radius:14px;cursor:pointer;color:#141433}
+.keping button:disabled{opacity:.25}
+#hasil{font-size:20px;font-weight:900;min-height:32px;margin:12px}
+a.back{display:inline-block;margin:14px;color:#7c3aed;font-weight:800;text-decoration:none}
+</style></head><body>
+<header><img src="/logo-lso.png" alt="Logo LSO">
+<h1>Susun <span class="grad">Kalimat Inggris</span></h1>
+<p class="sub">Susun kata acaknya menjadi kalimat bahasa Inggris yang benar!</p></header>
+<div class="tabs">
+<button id="lvlEasy" class="on" onclick="setLevel('easy')">🟢 Easy • 10 soal • 5 nyawa</button>
+<button id="lvlMedium" onclick="setLevel('medium')">🟡 Medium • 10 soal • 3 nyawa</button>
+<button id="lvlHard" onclick="setLevel('hard')">🔴 Hard • 10 soal • 2 nyawa</button>
+</div>
+<div class="card">
+<div class="gambar" id="gambar">🐱</div>
+<div class="arti" id="arti"></div>
+<p style="font-weight:800;color:#7c3aed" id="nomor"></p>
+<div class="slot" id="slot"></div>
+<div class="keping" id="keping"></div>
+<div id="hasil"></div>
+<p style="font-weight:800">Skor: <span id="skor">0</span> • 🔥 Streak: <span id="streak">0</span> • Nyawa: <span id="nyawa">❤️❤️❤️❤️❤️</span></p>
+<button class="btn" onclick="dengar()">🔊 Listen</button>
+<button class="btn primary" onclick="cek()">⭐ Check Answer</button>
+<button class="btn" onclick="baru()">➡️ Next Sentence</button>
+</div>
+<a class="back" href="/game">🎮 Semua Game</a> <a class="back" href="/">🏠 Web LSO</a>
+<script>
+const SOAL={
+easy:[
+ ['I am a student','Saya adalah seorang pelajar','🎒'],
+ ['She is my friend','Dia adalah temanku','🧑‍🤝‍🧑'],
+ ['The cat is cute','Kucing itu lucu','🐱'],
+ ['I like apples','Saya suka apel','🍎'],
+ ['He plays football','Dia bermain sepak bola','⚽'],
+ ['We go to school','Kami pergi ke sekolah','🏫'],
+ ['She reads a book','Dia membaca buku','📖'],
+ ['I drink water','Saya minum air','💧'],
+ ['They are happy','Mereka bahagia','😊'],
+ ['My mother cooks rice','Ibuku memasak nasi','🍚']
+],
+medium:[
+ ['I am studying English now','Saya sedang belajar bahasa Inggris sekarang','📚'],
+ ['She went to the market yesterday','Dia pergi ke pasar kemarin','🛒'],
+ ['We will visit Jambi tomorrow','Kami akan mengunjungi Jambi besok','🌴'],
+ ['He has lived here for five years','Dia sudah tinggal di sini selama lima tahun','🏠'],
+ ['The students are playing in the yard','Para siswa sedang bermain di halaman','🏫'],
+ ['I bought a new book last week','Saya membeli buku baru minggu lalu','📖'],
+ ['She can speak three languages','Dia bisa berbicara tiga bahasa','🗣️'],
+ ['They were watching TV at night','Mereka sedang menonton TV pada malam hari','📺'],
+ ['My father works in a hospital','Ayahku bekerja di rumah sakit','🏥'],
+ ['We have finished our homework','Kami sudah menyelesaikan pekerjaan rumah','✏️']
+],
+hard:[
+ ['If it rains tomorrow we will stay at home','Jika besok hujan kami akan tinggal di rumah','🌧️'],
+ ['The book that I borrowed yesterday is very interesting','Buku yang kupinjam kemarin sangat menarik','📖'],
+ ['She has been learning Japanese since last year','Dia sudah belajar bahasa Jepang sejak tahun lalu','🇯🇵'],
+ ['I will call you as soon as I arrive','Saya akan meneleponmu segera setelah saya tiba','📱'],
+ ['The students who study hard will pass the exam','Siswa yang belajar giat akan lulus ujian','🎓'],
+ ['He was cooking dinner when I came home','Dia sedang memasak makan malam ketika saya pulang','🍳'],
+ ['We should protect the environment for our future','Kita harus melindungi lingkungan untuk masa depan kita','🌱'],
+ ['The teacher asked us to open our books','Guru meminta kami membuka buku','👩‍🏫'],
+ ['I have never visited such a beautiful place','Saya belum pernah mengunjungi tempat seindah itu','🏞️'],
+ ['Learning a new language takes time and patience','Mempelajari bahasa baru butuh waktu dan kesabaran','⏳']
+]};
+let level='easy',idx=0,skor=0,streak=0,nyawa=5,terjawab=false,pilihan=[],urutan=[];
+const LEVEL={easy:{nyawa:5},medium:{nyawa:3},hard:{nyawa:2}};
+const acak=a=>a.sort(()=>Math.random()-0.5);
+const SEMANGAT_BENAR=['Great job!','Excellent!','Awesome! Keep going!','You are amazing!','Perfect! Well done!'];
+const SEMANGAT_SALAH=['Keep going! You can do it!','Almost there! Try again!','Do not give up!','Mistakes help us learn!','You can do it!'];
+const acakKata=a=>a[Math.floor(Math.random()*a.length)];
+let AC=null;
+function beep(f,d=.15,type='sine',delay=0,vol=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);
+ o.start(t);o.stop(t+d);}catch(e){}}
+const sndBenar=()=>{beep(784,.14,'triangle');beep(988,.14,'triangle',.1);beep(1319,.22,'triangle',.2);};
+const sndSalah=()=>{beep(220,.25,'sawtooth',0,.07);beep(165,.35,'sawtooth',.16,.07);};
+const ucap=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('en'));
+ if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}};
+function gambarNyawa(){document.getElementById('nyawa').textContent=
+ '❤️'.repeat(Math.max(0,nyawa))+'🖤'.repeat(Math.max(0,LEVEL[level].nyawa-nyawa));}
+function setLevel(l){level=l;
+ ['Easy','Medium','Hard'].forEach(n=>document.getElementById('lvl'+n)
+  .classList.toggle('on',n.toLowerCase()===l));
+ skor=0;streak=0;nyawa=LEVEL[l].nyawa;urutan=acak([...Array(10).keys()]);
+ document.getElementById('skor').textContent=0;
+ document.getElementById('streak').textContent=0;gambarNyawa();baru();}
+function baru(){terjawab=false;pilihan=[];
+ if(!urutan.length)urutan=acak([...Array(10).keys()]);
+ idx=urutan.pop();
+ const [kalimat,arti,gambar]=SOAL[level][idx];
+ document.getElementById('gambar').textContent=gambar;
+ document.getElementById('arti').textContent='"'+arti+'"';
+ document.getElementById('nomor').textContent='Soal level '+level+' • sisa '+(urutan.length+1)+' dari 10 soal';
+ document.getElementById('hasil').textContent='';
+ gambarSlot();
+ const kata=acak(kalimat.split(' ').map((h,i)=>({h,i})));
+ document.getElementById('keping').innerHTML=kata.map((x,n)=>
+  `<button id="k${n}" onclick="ambil(${n},'${x.h.replace(/'/g,"\\'")}')">${x.h}</button>`).join('');
+}
+function gambarSlot(){
+ document.getElementById('slot').innerHTML=pilihan.length?
+  pilihan.map((p,i)=>`<span class="kata" onclick="lepas(${i})">${p.h}</span>`).join(''):
+  '<span style="color:#9b8fd4;font-weight:700">Ketuk kata di bawah untuk menyusun kalimat…</span>';
+}
+function ambil(n,h){if(terjawab)return;
+ if(pilihan.length>=SOAL[level][idx][0].split(' ').length)return;
+ pilihan.push({h,n});document.getElementById('k'+n).disabled=true;gambarSlot();}
+function lepas(i){if(terjawab||!pilihan[i])return;
+ document.getElementById('k'+pilihan[i].n).disabled=false;
+ pilihan.splice(i,1);gambarSlot();}
+function dengar(){if(!terjawab&&level==='hard'){
+  document.getElementById('hasil').textContent='Hard level: listen after answering! 🔴';return;}
+ ucap(SOAL[level][idx][0]);}
+function cek(){if(terjawab)return;
+ const kalimat=SOAL[level][idx][0],jawab=pilihan.map(p=>p.h).join(' ');
+ if(pilihan.length<kalimat.split(' ').length){
+  document.getElementById('hasil').textContent='Arrange all the words first!';return;}
+ terjawab=true;
+ if(jawab===kalimat){skor+=10;streak++;sndBenar();
+  const k=acakKata(SEMANGAT_BENAR);ucap(k);
+  document.getElementById('hasil').textContent='✅ Correct! "'+kalimat+'" — '+k;}
+ else{streak=0;nyawa--;gambarNyawa();sndSalah();
+  const k=acakKata(SEMANGAT_SALAH);ucap(k);
+  document.getElementById('hasil').textContent='❌ The correct sentence is "'+kalimat+'" — '+k;
+  if(nyawa<=0){document.getElementById('hasil').textContent+=' 💀 Game over! Final score '+skor+'. Try again!';
+   skor=0;streak=0;nyawa=LEVEL[level].nyawa;gambarNyawa();}}
+ document.getElementById('skor').textContent=skor;
+ document.getElementById('streak').textContent=streak;
+}
+urutan=acak([...Array(10).keys()]);baru();
+</script></body></html>
