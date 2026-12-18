@@ -17,7 +17,7 @@ const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, '
 // Database permanen (Neon Postgres gratis via Vercel) bila DATABASE_URL ada;
 // tanpa itu, simpan ke file lokal seperti sebelumnya.
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null, skor:null, susunInggris:null };
+const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null, skor:null, susunInggris:null, admins:null };
 async function dbQuery(query, params=[]){
   const host = new URL(DB_URL).host;
   const r = await fetch(`https://${host}/sql`, { method:'POST',
@@ -119,6 +119,12 @@ const USERS_FILE = process.env.VERCEL ? '/tmp/users.json' : path.join(__dirname,
 function loadUsersFile(){ try{return JSON.parse(fs.readFileSync(USERS_FILE,'utf8'));}catch{return[];} }
 function isAdmin(req) {
   const given = req.headers['x-admin-password'] || '';
+  const username = String(req.headers['x-admin-username'] || '').trim().toLowerCase();
+  const admins = cache.admins || [];
+  if (username && admins.length) {
+    const a = admins.find(x => x.username === username);
+    return !!a && hashPass(given) === a.hash;
+  }
   const stored = storedPassHash();
   return stored ? hashPass(given) === stored : given === ADMIN_PASSWORD;
 }
@@ -382,6 +388,42 @@ export const handler = async (req, res) => {
       const users=loadUsers().filter(x=>x.email!==email);
       saveUsers(users);
       return send(res,200,{ok:true,total:users.length});
+    }
+    if (p === '/api/admin/admins' && req.method === 'GET') {
+      return send(res,200,(cache.admins||[]).map(a=>({username:a.username,created:a.created})));
+    }
+    if (p === '/api/admin/admins' && req.method === 'POST') {
+      const b=await readBody(req);
+      const username=String(b.username||'').trim().toLowerCase();
+      const pw=String(b.password||'');
+      if(!/^[a-z0-9_.-]{3,30}$/.test(username))
+        return send(res,400,{error:'username 3-30 karakter: huruf kecil, angka, titik, strip, garis bawah'});
+      if(pw.length<6) return send(res,400,{error:'password minimal 6 karakter'});
+      cache.admins=cache.admins||[];
+      if(cache.admins.some(a=>a.username===username))
+        return send(res,400,{error:'username admin sudah ada'});
+      cache.admins.push({username,hash:hashPass(pw),created:new Date().toISOString()});
+      dbSet('admins',cache.admins);
+      return send(res,201,{ok:true,total:cache.admins.length});
+    }
+    if (p.startsWith('/api/admin/admins/') && req.method === 'PUT') {
+      const username=decodeURIComponent(p.split('/').pop()).toLowerCase();
+      const b=await readBody(req);
+      const a=(cache.admins||[]).find(x=>x.username===username);
+      if(!a) return send(res,404,{error:'admin tidak ditemukan'});
+      if(String(b.password||'').length<6)
+        return send(res,400,{error:'password baru minimal 6 karakter'});
+      a.hash=hashPass(String(b.password));
+      dbSet('admins',cache.admins);
+      return send(res,200,{ok:true});
+    }
+    if (p.startsWith('/api/admin/admins/') && req.method === 'DELETE') {
+      const username=decodeURIComponent(p.split('/').pop()).toLowerCase();
+      if((cache.admins||[]).length<=1)
+        return send(res,400,{error:'admin terakhir tidak bisa dihapus'});
+      cache.admins=(cache.admins||[]).filter(a=>a.username!==username);
+      dbSet('admins',cache.admins);
+      return send(res,200,{ok:true,total:cache.admins.length});
     }
     if (p === '/api/admin/change-password' && req.method === 'POST') {
       const b = await readBody(req);
