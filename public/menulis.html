@@ -34,6 +34,7 @@ a.back{display:inline-block;margin:18px;color:#7c3aed;font-weight:800;text-decor
 <canvas id="papan" width="340" height="340"></canvas>
 <div id="hasil"></div><div class="stars" id="bintang"></div>
 <div>
+<button class="btn primary" onclick="dengar()">🔊 Dengar Bacaannya</button>
 <button class="btn primary" onclick="cek()">⭐ Cek Skor</button>
 <button class="btn" onclick="bersih()">🧽 Ulangi</button>
 <button class="btn" onclick="acak()">🎲 Huruf Acak</button>
@@ -71,8 +72,9 @@ function setJenis(j){jenis=j;idx=0;
   document.getElementById('tabHira').classList.toggle('on',j==='hira');
   document.getElementById('tabKata').classList.toggle('on',j==='kata');
   buatDaftar();tampil();}
-function berikut(){idx=(idx+1)%daftar().length;tampil();}
-function acak(){idx=Math.floor(Math.random()*daftar().length);tampil();}
+function dengar(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(daftar()[idx][0]);u.lang='ja-JP';u.rate=0.75;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function berikut(){idx=(idx+1)%daftar().length;tampil();dengar();}
+function acak(){idx=Math.floor(Math.random()*daftar().length);tampil();dengar();}
 function pos(e){const r=cv.getBoundingClientRect();
   return [(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*340/r.height];}
 cv.addEventListener('pointerdown',e=>{menggambar=true;adaCoretan=true;
