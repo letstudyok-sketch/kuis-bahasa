@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Match Kosakata — LSO</title><link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;
+background:linear-gradient(180deg,#bfe6ff,#e8f7ff 45%,#fff7e0);min-height:100vh;color:#2b2140}
+.wrap{max-width:640px;margin:auto;padding:16px}
+h1{text-align:center;font-size:30px;margin:8px 0}
+.card{background:#fff;border:4px solid #2b2140;border-radius:24px;padding:18px;
+box-shadow:0 8px 0 rgba(43,33,64,.15);margin-bottom:16px}
+.tabs{display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:3px solid #2b2140;border-radius:999px;
+padding:10px 18px;background:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(43,33,64,.2)}
+button:active{transform:translateY(3px);box-shadow:none}
+.tab.on{background:#7c4dff;color:#fff}.lvl.on{background:#ffc93c}
+.stats{display:flex;justify-content:center;gap:16px;font-weight:900;font-size:18px;flex-wrap:wrap}
+.grid{display:grid;gap:10px;margin-top:14px}
+.kartu{aspect-ratio:3/4;border:3px solid #2b2140;border-radius:16px;cursor:pointer;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+font-weight:900;text-align:center;padding:4px;transition:transform .25s;background:#7c4dff;
+color:#fff;font-size:26px;user-select:none}
+.kartu.buka{background:#fff;color:#2b2140;transform:rotateY(0)}
+.kartu.cocok{background:#c8f7c5;border-color:#2e9e4f;cursor:default}
+.kartu .em{font-size:34px}.kartu .kt{font-size:17px;line-height:1.15}
+.kartu .rm{font-size:12px;color:#888;font-weight:700}
+#pesan{text-align:center;font-weight:900;font-size:19px;min-height:28px}
+a.back{display:block;text-align:center;font-weight:900;color:#2b2140;margin:10px}
+</style></head><body><div class="wrap">
+<h1>🃏 Memory Match Kosakata</h1>
+<div class="card">
+<div class="tabs">
+<button class="tab on" id="tabEn" onclick="pilihBahasa('en')"><img src="https://flagcdn.com/w80/gb.png" alt="Inggris" style="width:26px;border-radius:4px;vertical-align:middle"> Inggris</button>
+<button class="tab" id="tabJa" onclick="pilihBahasa('ja')"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang" style="width:26px;border-radius:4px;vertical-align:middle"> Jepang</button>
+</div>
+<div class="tabs">
+<button class="lvl on" data-l="easy" onclick="pilihLevel('easy',this)">🟢 Easy · 6 pasang</button>
+<button class="lvl" data-l="medium" onclick="pilihLevel('medium',this)">🟡 Medium · 8 pasang</button>
+<button class="lvl" data-l="hard" onclick="pilihLevel('hard',this)">🔴 Hard · 10 pasang</button>
+</div>
+<div class="stats"><span>⭐ Skor <span id="skor">0</span></span>
+<span>👆 Langkah <span id="langkah">0</span></span>
+<span>⏱️ <span id="waktu">0</span> dtk</span></div>
+<p id="pesan">Balik dua kartu, temukan pasangannya!</p>
+<div class="grid" id="grid"></div>
+<p style="text-align:center"><button onclick="mulai()">🔄 Main Lagi</button></p>
+</div>
+<a class="back" href="/game">← Kembali ke Game</a>
+</div>
+<script>
+const KATA={
+en:[['cat','kucing','🐱'],['dog','anjing','🐶'],['fish','ikan','🐠'],['bird','burung','🐦'],
+['apple','apel','🍎'],['banana','pisang','🍌'],['book','buku','📚'],['school','sekolah','🏫'],
+['teacher','guru','🧑‍🏫'],['friend','teman','🧑‍🤝‍🧑'],['house','rumah','🏠'],['car','mobil','🚗'],
+['sun','matahari','☀️'],['moon','bulan','🌙'],['star','bintang','⭐'],['water','air','💧'],
+['flower','bunga','🌸'],['tree','pohon','🌳'],['rain','hujan','🌧️'],['snow','salju','❄️'],
+['train','kereta','🚆'],['plane','pesawat','✈️'],['phone','telepon','📱'],['clock','jam','🕐']],
+ja:[['ねこ','neko','kucing','🐱'],['いぬ','inu','anjing','🐶'],['さかな','sakana','ikan','🐠'],
+['とり','tori','burung','🐦'],['りんご','ringo','apel','🍎'],['みかん','mikan','jeruk','🍊'],
+['ほん','hon','buku','📚'],['がっこう','gakkou','sekolah','🏫'],['せんせい','sensei','guru','🧑‍🏫'],
+['ともだち','tomodachi','teman','🧑‍🤝‍🧑'],['いえ','ie','rumah','🏠'],['くるま','kuruma','mobil','🚗'],
+['たいよう','taiyou','matahari','☀️'],['つき','tsuki','bulan','🌙'],['ほし','hoshi','bintang','⭐'],
+['みず','mizu','air','💧'],['はな','hana','bunga','🌸'],['き','ki','pohon','🌳'],
+['あめ','ame','hujan','🌧️'],['ゆき','yuki','salju','❄️'],['でんしゃ','densha','kereta','🚆'],
+['ひこうき','hikouki','pesawat','✈️'],['でんわ','denwa','telepon','📱'],['とけい','tokei','jam','🕐']]};
+let bahasa='en',level='easy',terbuka=[],cocok=0,totalPasang=6,langkah=0,skor=0,
+detik=0,timer=null,kunci=false;
+const acak=a=>a.sort(()=>Math.random()-.5);
+let ac=null;function bunyi(f,d=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch{}}
+function bicara(teks,lang){try{const u=new SpeechSynthesisUtterance(teks);
+u.lang=lang;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}}
+function pilihBahasa(b){bahasa=b;
+document.getElementById('tabEn').classList.toggle('on',b==='en');
+document.getElementById('tabJa').classList.toggle('on',b==='ja');mulai();}
+function pilihLevel(l,btn){level=l;
+document.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('on',x.dataset.l===l));mulai();}
+function mulai(){
+ totalPasang=level==='easy'?6:level==='medium'?8:10;
+ cocok=0;langkah=0;skor=0;detik=0;terbuka=[];kunci=false;
+ document.getElementById('skor').textContent=0;
+ document.getElementById('langkah').textContent=0;
+ document.getElementById('waktu').textContent=0;
+ document.getElementById('pesan').textContent='Balik dua kartu, temukan pasangannya!';
+ clearInterval(timer);timer=setInterval(()=>{detik++;
+  document.getElementById('waktu').textContent=detik;},1000);
+ const pool=acak([...KATA[bahasa]]).slice(0,totalPasang);
+ let kartu=[];
+ pool.forEach((k,i)=>{
+  if(bahasa==='en'){
+   kartu.push({id:i,isi:'<span class="kt">'+k[0]+'</span>',kata:k[0]});
+   kartu.push({id:i,isi:'<span class="em">'+k[2]+'</span><span class="kt">'+k[1]+'</span>',kata:k[0]});
+  }else{
+   kartu.push({id:i,isi:'<span class="kt">'+k[0]+'</span><span class="rm">'+k[1]+'</span>',kata:k[0]});
+   kartu.push({id:i,isi:'<span class="em">'+k[3]+'</span><span class="kt">'+k[2]+'</span>',kata:k[0]});
+  }});
+ kartu=acak(kartu);
+ const grid=document.getElementById('grid');
+ grid.style.gridTemplateColumns='repeat('+(totalPasang>8?5:4)+',1fr)';
+ grid.innerHTML='';
+ kartu.forEach(k=>{
+  const d=document.createElement('div');d.className='kartu';d.textContent='🐱';
+  d.dataset.id=k.id;d.dataset.isi=k.isi;d.dataset.kata=k.kata;
+  d.onclick=()=>balik(d);grid.appendChild(d);});
+}
+function balik(d){
+ if(kunci||d.classList.contains('buka')||d.classList.contains('cocok'))return;
+ d.classList.add('buka');d.innerHTML=d.dataset.isi;bunyi(520,.08);
+ terbuka.push(d);
+ if(terbuka.length<2)return;
+ langkah++;document.getElementById('langkah').textContent=langkah;
+ const[a,b]=terbuka;terbuka=[];
+ if(a.dataset.id===b.dataset.id){
+  a.classList.add('cocok');b.classList.add('cocok');cocok++;skor+=100;
+  document.getElementById('skor').textContent=skor;
+  bunyi(880,.2);setTimeout(()=>bunyi(1174,.25),120);
+  bicara(a.dataset.kata,bahasa==='ja'?'ja-JP':'en-US');
+  document.getElementById('pesan').textContent=
+   bahasa==='ja'?'すごい！ Cocok! ('+cocok+'/'+totalPasang+')'
+                :'Great job! Cocok! ('+cocok+'/'+totalPasang+')';
+  if(cocok===totalPasang){
+   clearInterval(timer);
+   const bonus=Math.max(0,300-detik*2);skor+=bonus;
+   document.getElementById('skor').textContent=skor;
+   document.getElementById('pesan').textContent='🏆 Selesai! '+langkah+
+    ' langkah, '+detik+' detik, bonus waktu +'+bonus+'. Skor akhir '+skor+'!';
+   [523,659,784,1046].forEach((f,i)=>setTimeout(()=>bunyi(f,.3),i*140));
+   bicara(bahasa==='ja'?'よくできました！':'Excellent! Well done!',
+          bahasa==='ja'?'ja-JP':'en-US');
+  }
+ }else{
+  kunci=true;bunyi(220,.2);
+  setTimeout(()=>{a.classList.remove('buka');b.classList.remove('buka');
+   a.textContent='🐱';b.textContent='🐱';kunci=false;},750);
+ }
+}
+mulai();
+</script></body></html>
