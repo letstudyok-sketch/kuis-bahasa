@@ -69,6 +69,11 @@ papan.addEventListener('pointerdown',e=>{menggambar=true;adaCoretan=true;
 papan.addEventListener('pointermove',e=>{if(!menggambar)return;
  const p=posisi(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>papan.addEventListener(ev,()=>menggambar=false));
+const SEMANGAT_BENAR=['すごい！','やった！','すばらしい！','よくできました！','がんばって！'];const SEMANGAT_SALAH=['だいじょうぶ！','がんばって！','つぎはできるよ！','あきらめないで！','よくがんばったね！'];
+const acakKata=a=>a[Math.floor(Math.random()*a.length)];
+const ucap=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.95;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
+ if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}};
 function cek(){if(!adaCoretan){document.getElementById('hasil').textContent='Tulis dulu hurufnya ya ✍️';return;}
  const off=document.createElement('canvas');off.width=off.height=340;
  const oc=off.getContext('2d');gambarPanduan(oc,'#000');
@@ -80,7 +85,8 @@ function cek(){if(!adaCoretan){document.getElementById('hasil').textContent='Tul
  const skor=Math.max(0,Math.min(100,Math.round((gTotal?gKena/gTotal:0)*75+(coret?1-luar/coret:0)*25)));
  const bintang=skor>=80?3:skor>=55?2:skor>=30?1:0;
  document.getElementById('bintang').textContent='⭐'.repeat(bintang)+'☆'.repeat(3-bintang);
- document.getElementById('hasil').textContent='Skor '+skor+' — '+
+ const kata=acakKata(skor>=55?SEMANGAT_BENAR:SEMANGAT_SALAH);ucap(kata);
+ document.getElementById('hasil').textContent='Skor '+skor+' — '+kata+' '+
   (skor>=80?'Hebat, mirip aslinya! 🎉':skor>=55?'Bagus, sedikit lagi! 💪':
    skor>=30?'Lumayan, coba telusuri lebih pas ya!':'Ayo coba lagi, ikuti panduannya ya!');}
 function dengar(){try{speechSynthesis.cancel();
