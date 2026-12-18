@@ -202,14 +202,14 @@ export const handler = async (req, res) => {
   const p = url.pathname;
 
   // halaman
-  if (p === '/' || p === '/admin' || p === '/kuis') {
+  if (p === '/' || p === '/admin' || p === '/kuis' || p === '/menulis') {
     const file = path.join(__dirname, 'public',
-      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : 'admin.html');
+      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : p === '/menulis' ? 'menulis.html' : 'admin.html');
     return fs.readFile(file, (e, d) => e ? send(res, 500, 'halaman tidak ditemukan', 'text/plain')
       : send(res, 200, d.toString(), MIME['.html']));
   }
-  if (p === '/logo-lso.png') {
-    return fs.readFile(path.join(__dirname, 'public', 'logo-lso.png'),
+  if (p === '/logo-lso.png' || p === '/og-lso.png') {
+    return fs.readFile(path.join(__dirname, 'public', p.slice(1)),
       (e, d) => e ? send(res, 404, 'logo tidak ditemukan', 'text/plain')
         : (res.writeHead(200, { 'Content-Type': 'image/png' }), res.end(d)));
   }
