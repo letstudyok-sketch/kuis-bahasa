@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ular Kata — LSO</title><link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;
+background:linear-gradient(180deg,#123524,#1d5c3a 60%,#2e9e4f);min-height:100vh;color:#fff}
+.wrap{max-width:560px;margin:auto;padding:16px}
+h1{text-align:center;font-size:30px;margin:8px 0}
+.tabs{display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:3px solid #2b2140;border-radius:999px;
+padding:10px 18px;background:#fff;color:#2b2140;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+button:active{transform:translateY(3px);box-shadow:none}
+.tab.on{background:#ffc93c}.lvl.on{background:#7ee08a}
+.stats{display:flex;justify-content:center;gap:16px;font-weight:900;font-size:18px;flex-wrap:wrap}
+#target{text-align:center;font-size:24px;font-weight:900;margin:10px 0;letter-spacing:3px}
+#target .sudah{color:#7ee08a}#target .berikut{background:#ffc93c;color:#2b2140;
+border-radius:8px;padding:0 6px}
+canvas{display:block;margin:auto;background:#0e2a1b;border:4px solid #fff;
+border-radius:20px;max-width:100%;touch-action:none}
+#pesan{text-align:center;font-weight:900;font-size:19px;min-height:28px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-top:10px}
+.pad button{font-size:24px;padding:14px 0}
+a.back{display:block;text-align:center;font-weight:900;color:#ffc93c;margin:10px}
+</style></head><body><div class="wrap">
+<h1>🐍 Ular Kata</h1>
+<div class="tabs">
+<button class="tab on" id="tabEn" onclick="pilihBahasa('en')"><img src="https://flagcdn.com/w80/gb.png" alt="Inggris" style="width:26px;border-radius:4px;vertical-align:middle"> Inggris</button>
+<button class="tab" id="tabJa" onclick="pilihBahasa('ja')"><img src="https://flagcdn.com/w80/jp.png" alt="Jepang (romaji)" style="width:26px;border-radius:4px;vertical-align:middle"> Jepang (romaji)</button>
+</div>
+<div class="tabs">
+<button class="lvl on" data-l="easy" onclick="pilihLevel('easy')">🟢 Easy</button>
+<button class="lvl" data-l="medium" onclick="pilihLevel('medium')">🟡 Medium</button>
+<button class="lvl" data-l="hard" onclick="pilihLevel('hard')">🔴 Hard</button>
+</div>
+<div class="stats"><span>⭐ Skor <span id="skor">0</span></span>
+<span>📚 Kata <span id="jumlah">0</span></span>
+<span id="nyawa">❤️❤️❤️</span></div>
+<div id="target"></div>
+<canvas id="cv" width="440" height="440"></canvas>
+<p id="pesan">Makan huruf berurutan membentuk kata! Panah/WASD, geser, atau tombol.</p>
+<div class="pad">
+<span></span><button onclick="arah(0,-1)">⬆️</button><span></span>
+<button onclick="arah(-1,0)">⬅️</button><button onclick="arah(0,1)">⬇️</button>
+<button onclick="arah(1,0)">➡️</button>
+</div>
+<p style="text-align:center"><button onclick="mulai()">▶️ Mulai / Ulangi</button></p>
+<a class="back" href="/game">← Kembali ke Game</a>
+</div>
+<script>
+const KATA={
+en:[['cat','kucing 🐱'],['dog','anjing 🐶'],['fish','ikan 🐠'],['bird','burung 🐦'],
+['apple','apel 🍎'],['book','buku 📚'],['school','sekolah 🏫'],['friend','teman 🧑‍🤝‍🧑'],
+['house','rumah 🏠'],['water','air 💧'],['flower','bunga 🌸'],['happy','senang 😊'],
+['banana','pisang 🍌'],['morning','pagi 🌅'],['teacher','guru 🧑‍🏫'],['language','bahasa 🗣️']],
+ja:[['neko','ねこ kucing 🐱'],['inu','いぬ anjing 🐶'],['sakana','さかな ikan 🐠'],
+['tori','とり burung 🐦'],['ringo','りんご apel 🍎'],['hon','ほん buku 📚'],
+['sensei','せんせい guru 🧑‍🏫'],['tomodachi','ともだち teman 🧑‍🤝‍🧑'],
+['mizu','みず air 💧'],['hana','はな bunga 🌸'],['sakura','さくら sakura 🌸'],
+['densha','でんしゃ kereta 🚆'],['ohayou','おはよう pagi 🌅'],
+['arigatou','ありがとう terima kasih 🙏'],['gakkou','がっこう sekolah 🏫'],
+['nihongo','にほんご bahasa Jepang 🇯🇵']]};
+const N=20,S=22,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let bahasa='en',level='easy',ular=[],dx=1,dy=0,ndx=1,ndy=0,makanan=[],
+kata=null,indeks=0,skor=0,jumlah=0,nyawa=3,main=false,loop=null;
+let ac=null;function bunyi(f,d=.12){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+g.gain.setValueAtTime(.16,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch{}}
+function bicara(teks,lang){try{const u=new SpeechSynthesisUtterance(teks);
+u.lang=lang;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}}
+function pilihBahasa(b){bahasa=b;
+document.getElementById('tabEn').classList.toggle('on',b==='en');
+document.getElementById('tabJa').classList.toggle('on',b==='ja');mulai();}
+function pilihLevel(l){level=l;
+document.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('on',x.dataset.l===l));mulai();}
+function tampilStats(){
+ document.getElementById('skor').textContent=skor;
+ document.getElementById('jumlah').textContent=jumlah;
+ document.getElementById('nyawa').textContent='❤️'.repeat(Math.max(0,nyawa))||'💔';}
+function tampilTarget(){
+ const k=kata[0].toUpperCase();
+ document.getElementById('target').innerHTML=
+  '<span class="sudah">'+k.slice(0,indeks)+'</span>'+
+  (indeks<k.length?'<span class="berikut">'+k[indeks]+'</span>'+k.slice(indeks+1):'')+
+  ' <span style="letter-spacing:0;font-size:17px">= '+kata[1]+'</span>';}
+function posisiBebas(){
+ while(true){const x=Math.floor(Math.random()*N),y=Math.floor(Math.random()*N);
+  if(!ular.some(u=>u.x===x&&u.y===y)&&!makanan.some(m=>m.x===x&&m.y===y))
+   return{x,y};}}
+function kataBaru(){
+ kata=KATA[bahasa][Math.floor(Math.random()*KATA[bahasa].length)];
+ indeks=0;makanan=[];
+ const huruf=kata[0].toUpperCase();
+ const pengecoh=level==='easy'?1:level==='medium'?2:3;
+ const semua='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ const daftar=[...new Set(huruf.split(''))];
+ for(let i=0;i<pengecoh;i++){
+  let h;do{h=semua[Math.floor(Math.random()*26)];}while(daftar.includes(h));
+  daftar.push(h);}
+ daftar.forEach(h=>makanan.push({...posisiBebas(),huruf:h}));
+ tampilTarget();
+}
+function mulai(){
+ ular=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+ dx=1;dy=0;ndx=1;ndy=0;skor=0;jumlah=0;main=true;
+ nyawa=level==='easy'?3:level==='medium'?2:1;
+ tampilStats();kataBaru();
+ document.getElementById('pesan').textContent='Makan huruf berurutan membentuk kata!';
+ clearInterval(loop);
+ loop=setInterval(langkah,level==='easy'?190:level==='medium'?150:115);
+ gambar();
+}
+function arah(x,y){if(dx===-x&&dy===-y)return;ndx=x;ndy=y;}
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='arrowup'||k==='w'){arah(0,-1);e.preventDefault();}
+ else if(k==='arrowdown'||k==='s'){arah(0,1);e.preventDefault();}
+ else if(k==='arrowleft'||k==='a'){arah(-1,0);e.preventDefault();}
+ else if(k==='arrowright'||k==='d'){arah(1,0);e.preventDefault();}
+});
+let sx=0,sy=0;
+cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;});
+cv.addEventListener('touchmove',e=>{e.preventDefault();
+ const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+ if(Math.abs(x)<24&&Math.abs(y)<24)return;
+ if(Math.abs(x)>Math.abs(y))arah(x>0?1:-1,0);else arah(0,y>0?1:-1);
+ sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:false});
+function langkah(){
+ if(!main)return;
+ dx=ndx;dy=ndy;
+ const kepala={x:ular[0].x+dx,y:ular[0].y+dy};
+ if(kepala.x<0||kepala.y<0||kepala.x>=N||kepala.y>=N||
+    ular.some(u=>u.x===kepala.x&&u.y===kepala.y)){
+  nyawa--;tampilStats();bunyi(180,.3);
+  if(nyawa<=0)return selesai();
+  ular=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+  dx=1;dy=0;ndx=1;ndy=0;
+  document.getElementById('pesan').textContent='💥 Nabrak! Nyawa tersisa '+nyawa;
+  gambar();return;
+ }
+ ular.unshift(kepala);
+ const mi=makanan.findIndex(m=>m.x===kepala.x&&m.y===kepala.y);
+ if(mi>=0){
+  const m=makanan[mi];
+  if(m.huruf===kata[0].toUpperCase()[indeks]){
+   indeks++;skor+=50;bunyi(880,.15);
+   makanan.splice(mi,1);
+   if(indeks>=kata[0].length){
+    jumlah++;skor+=100;tampilStats();
+    document.getElementById('pesan').textContent=
+     (bahasa==='ja'?'すごい！ ':'Great job! ')+kata[0]+' = '+kata[1];
+    bicara(kata[0],bahasa==='ja'?'ja-JP':'en-US');
+    kataBaru();
+   }else{
+    tampilTarget();
+    if(!makanan.some(x=>x.huruf===kata[0].toUpperCase()[indeks]))
+     makanan.push({...posisiBebas(),huruf:kata[0].toUpperCase()[indeks]});
+   }
+  }else{
+   skor=Math.max(0,skor-20);bunyi(220,.2);
+   document.getElementById('pesan').textContent=
+    '❌ Itu '+m.huruf+', yang dicari '+kata[0].toUpperCase()[indeks]+'!';
+   makanan.splice(mi,1);
+   makanan.push({...posisiBebas(),huruf:m.huruf});
+  }
+  tampilStats();
+ }else ular.pop();
+ gambar();
+}
+function selesai(){
+ main=false;clearInterval(loop);
+ document.getElementById('pesan').textContent=
+  '🏁 Selesai! Skor '+skor+', '+jumlah+' kata. Klik Mulai untuk main lagi!';
+ bicara(bahasa==='ja'?'よくがんばったね！':'Great job! Keep going!',
+        bahasa==='ja'?'ja-JP':'en-US');
+}
+function gambar(){
+ ctx.fillStyle='#0e2a1b';ctx.fillRect(0,0,440,440);
+ ctx.strokeStyle='rgba(255,255,255,.05)';
+ for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,440);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(440,i*S);ctx.stroke();}
+ makanan.forEach(m=>{
+  const target=m.huruf===kata[0].toUpperCase()[indeks];
+  ctx.fillStyle=target?'#ffc93c':'#fff';
+  ctx.beginPath();ctx.arc(m.x*S+S/2,m.y*S+S/2,10,0,7);ctx.fill();
+  ctx.fillStyle='#2b2140';ctx.font='900 13px sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(m.huruf,m.x*S+S/2,m.y*S+S/2+1);});
+ ular.forEach((u,i)=>{
+  ctx.fillStyle=i===0?'#7ee08a':'#2e9e4f';
+  ctx.beginPath();ctx.arc(u.x*S+S/2,u.y*S+S/2,i===0?11:9,0,7);ctx.fill();
+  if(i===0){ctx.fillStyle='#2b2140';
+   ctx.beginPath();ctx.arc(u.x*S+S/2-4,u.y*S+S/2-3,2,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(u.x*S+S/2+4,u.y*S+S/2-3,2,0,7);ctx.fill();}});
+}
+mulai();
+</script></body></html>
