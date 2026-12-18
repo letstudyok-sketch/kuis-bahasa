@@ -268,6 +268,8 @@ $('nextBtn').onclick=()=>{
     $('quiz').classList.add('hide');$('result').classList.remove('hide');
     sndFanfare();confetti(70);$('resultTitle').textContent=score>=qs.length*80?'Luar biasa! Kiko angkat topi 🎓':'Bagus, terus latihan ya! 💪';
     $('resultText').textContent=`Skor akhir: ${score} dari ${qs.length*100} poin (${qs.length} soal)`;
+    fetch('/api/skor',{method:'POST',headers:{'Content-Type':'application/json','x-user-token':localStorage.getItem('lsoToken')||''},
+      body:JSON.stringify({subject,skor:score,total:qs.length*100})}).catch(()=>{});
   }
 };
 async function auth(mode){
