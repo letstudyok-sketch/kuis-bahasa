@@ -17,7 +17,7 @@ const KEYS_FILE = process.env.VERCEL ? '/tmp/keys.json' : path.join(__dirname, '
 // Database permanen (Neon Postgres gratis via Vercel) bila DATABASE_URL ada;
 // tanpa itu, simpan ke file lokal seperti sebelumnya.
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null };
+const cache = { soal:null, users:null, adminpass:null, apikeys:null, konten:null, galeri:null, skor:null };
 async function dbQuery(query, params=[]){
   const host = new URL(DB_URL).host;
   const r = await fetch(`https://${host}/sql`, { method:'POST',
@@ -268,6 +268,26 @@ export const handler = async (req, res) => {
       url.searchParams.get('level'));
     if (tense && tense !== 'all') list = list.filter(q => q.tense === tense);
     return send(res, 200, list);
+  }
+  if (p === '/api/peringkat' && req.method === 'GET') {
+    const subject = url.searchParams.get('subject') === 'japanese' ? 'japanese' : 'english';
+    const list = (cache.skor || []).filter(x => x.subject === subject)
+      .sort((a,b)=>b.skor-a.skor || a.tanggal-b.tanggal).slice(0,20)
+      .map(x=>({nama:x.nama, skor:x.skor, total:x.total, tanggal:x.tanggal}));
+    return send(res, 200, list);
+  }
+  if (p === '/api/skor' && req.method === 'POST') {
+    const t = req.headers['x-user-token'];
+    const u = (cache.users||[]).find(x=>x.token && x.token===t);
+    if (!u) return send(res, 401, { error: 'login dulu' });
+    const b = await readBody(req);
+    const subject = b.subject === 'japanese' ? 'japanese' : 'english';
+    const skor = Math.max(0, Math.min(100000, Number(b.skor)||0));
+    const total = Math.max(0, Math.min(100000, Number(b.total)||0));
+    cache.skor = [...(cache.skor||[]), {nama:u.name, email:u.email, subject, skor, total, tanggal:Date.now()}]
+      .sort((a,b)=>b.tanggal-a.tanggal).slice(0,1000);
+    dbSet('skor', cache.skor);
+    return send(res, 200, { ok:true });
   }
   // API admin
   if (p === '/api/admin/reset-password' && req.method === 'POST') {
