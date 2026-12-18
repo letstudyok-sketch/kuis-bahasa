@@ -51,11 +51,22 @@ function baru(){terjawab=false;const d=daftar();idx=Math.floor(Math.random()*d.l
   const p=new Set([idx]);while(p.size<4)p.add(Math.floor(Math.random()*d.length));
   document.getElementById('opts').innerHTML=[...p].sort(()=>Math.random()-0.5)
     .map(i=>`<button onclick="pilih(${i},this)">${d[i][1]}</button>`).join('');}
+let AC=null;
+function beep(f,d=.15,type='sine',delay=0,vol=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);
+ o.start(t);o.stop(t+d);}catch(e){}}
+const sndBenar=()=>{beep(784,.14,'triangle');beep(988,.14,'triangle',.1);beep(1319,.22,'triangle',.2);};
+const sndSalah=()=>{beep(220,.25,'sawtooth',0,.07);beep(165,.35,'sawtooth',.16,.07);};
+const SEMANGAT_BENAR=['Sugoi! Kamu hebat! 🎉','Yatta! Tepat sekali! ⭐','Mantap, lanjutkan streak-nya! 🔥','Kiko bangga padamu! 🐱','Benar! Kamu makin jago! 💪'];
+const SEMANGAT_SALAH=['Daijoubu, tetap semangat! 💪','Hampir! Coba soal berikutnya ya! 🌱','Tidak apa-apa, dari salah kita belajar! 📚','Ganbatte! Kamu pasti bisa! 🔥','Kiko menyemangatimu, jangan menyerah! 🐱'];
+const acakKata=a=>a[Math.floor(Math.random()*a.length)];
 function pilih(i,btn){if(terjawab)return;terjawab=true;const d=daftar();
   if(i===idx){btn.classList.add('benar');skor+=10;streak++;
-    document.getElementById('hasil').textContent='✅ Benar! '+d[idx][0]+' dibaca '+d[idx][1];}
+    document.getElementById('hasil').textContent='✅ Benar! '+d[idx][0]+' dibaca '+d[idx][1]+' — '+acakKata(SEMANGAT_BENAR);sndBenar();}
   else{btn.classList.add('salah');streak=0;
-    document.getElementById('hasil').textContent='❌ Yang benar '+d[idx][1]+' ('+d[idx][0]+')';
+    document.getElementById('hasil').textContent='❌ Yang benar '+d[idx][1]+' ('+d[idx][0]+') — '+acakKata(SEMANGAT_SALAH);sndSalah();
     document.querySelectorAll('#opts button').forEach(b=>{if(b.textContent===d[idx][1])b.classList.add('benar');});}
   const bd=document.getElementById('btnDengar');bd.disabled=false;bd.style.opacity=1;
   document.getElementById('skor').textContent=skor;
