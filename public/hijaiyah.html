@@ -172,8 +172,8 @@ $('btnDengar').onclick=()=>{
  if(data){
   if(audioDengar)audioDengar.pause();
   audioDengar=new Audio('data:audio/mpeg;base64,'+data);
-  audioDengar.onended=selesai;audioDengar.onerror=selesai;
-  audioDengar.play().then(()=>setTimeout(selesai,1600)).catch(selesai);
+  audioDengar.volume=1;audioDengar.onerror=selesai;
+  audioDengar.play().then(()=>setTimeout(selesai,1800)).catch(selesai);
  }else selesai();
 };
 function jawab(j,btn){
