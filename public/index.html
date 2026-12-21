@@ -65,9 +65,9 @@ footer a{color:#c4b5fd;font-weight:700;text-decoration:none}
 
 /* --- peningkatan tampilan depan --- */
 body{background:radial-gradient(700px 420px at 8% -5%,#ede9fe 0,transparent 60%),radial-gradient(700px 420px at 100% 10%,#dbeafe 0,transparent 55%),#fbfaf7}
-.chip-float{position:absolute;background:#fff;border-radius:999px;padding:9px 16px;font-weight:900;box-shadow:0 12px 28px rgba(20,20,51,.16);animation:bob 3.4s ease-in-out infinite;white-space:nowrap}
-.chip-float.c1{top:12%;left:-6%}.chip-float.c2{bottom:14%;left:-6%;animation-delay:.7s}
-.chip-float.c3{bottom:14%;right:-6%;animation-delay:1.3s}.chip-float.c4{top:12%;right:-6%;animation-delay:.4s}
+.chip-float{position:absolute;z-index:3;background:#fff;border-radius:999px;padding:9px 16px;font-weight:900;box-shadow:0 12px 28px rgba(20,20,51,.16);animation:bob 3.4s ease-in-out infinite;white-space:nowrap}
+.chip-float.c1{top:7%;left:7%}.chip-float.c2{bottom:7%;left:7%;animation-delay:.7s}
+.chip-float.c3{bottom:7%;right:7%;animation-delay:1.3s}.chip-float.c4{top:7%;right:7%;animation-delay:.4s}
 .marquee{overflow:hidden;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;font-weight:900;padding:13px 0;transform:rotate(-1deg) scale(1.02);margin:6px 0 10px}
 .marquee div{display:flex;gap:44px;width:max-content;animation:jalan 26s linear infinite;white-space:nowrap}
 @keyframes jalan{to{transform:translateX(-50%)}}
@@ -80,7 +80,7 @@ body{background:radial-gradient(700px 420px at 8% -5%,#ede9fe 0,transparent 60%)
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}.reveal.tampil{opacity:1;transform:none}
 .pill.primary{animation:denyut 2.6s ease-in-out infinite}
 @keyframes denyut{0%,100%{box-shadow:0 10px 24px rgba(124,58,237,.35)}50%{box-shadow:0 12px 34px rgba(124,58,237,.6)}}
-@media(max-width:640px){.chip-float.c1{left:0}.chip-float.c2{left:0}.chip-float.c3{right:0}.chip-float.c4{right:0}}
+@media(max-width:640px){.chip-float{font-size:13px;padding:7px 11px}.chip-float.c1{left:3%}.chip-float.c2{left:3%}.chip-float.c3{right:3%}.chip-float.c4{right:3%}}
 </style></head><body>
 <nav><img src="/logo-lso.png" alt="Logo LSO"><b>Let's <span class="grad">StudyOk</span></b><span class="sp"></span>
 <a class="active" href="#">Beranda</a><a href="#profil">Profil</a><a href="#kegiatan">Kegiatan</a><a href="#event">Event</a><a href="#galeri">Galeri</a>
