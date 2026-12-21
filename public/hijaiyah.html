@@ -1,0 +1,188 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petualangan Huruf Hijaiyah — Let's StudyOk</title><link rel="icon" href="/logo-lso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(180deg,#fef3c7,#fff7ed 55%,#fbfaf7);color:#3b2f1a;text-align:center;min-height:100vh}
+header{padding:24px 16px 4px}header img{width:56px;height:56px;border-radius:50%}
+.label{letter-spacing:.18em;font-size:12px;font-weight:900;color:#b45309}
+h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,52px);margin:8px 0 6px;color:#451a03}
+.grad{background:linear-gradient(90deg,#d97706,#059669);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#6b5636;max-width:640px;margin:0 auto;line-height:1.6;padding:0 16px}
+.wrap{max-width:980px;margin:20px auto;padding:0 16px 40px}
+.card{background:#fff;border:1px solid #fde68a;border-radius:32px;padding:26px;box-shadow:0 18px 44px rgba(217,119,6,.14);text-align:left}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{font-weight:800;display:block;margin:14px 0 6px}
+select,input{width:100%;padding:13px 14px;border:2px solid #fde68a;border-radius:16px;font-size:16px;font-family:inherit}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:999px;padding:14px 30px;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(90deg,#d97706,#059669);margin-top:18px;text-decoration:none}
+.btn.alt{background:#fff;color:#b45309;border:2px solid #d97706}
+h2{font-family:Georgia,serif;color:#451a03}
+.rank{display:flex;justify-content:space-between;gap:10px;padding:10px 6px;border-bottom:1px solid #fef3c7;font-weight:700}
+.status{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0;font-weight:900}
+.chip{background:#fff;border-radius:999px;padding:9px 16px;box-shadow:0 6px 18px rgba(217,119,6,.14)}
+.path{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:18px 0}
+.pos{width:118px;padding:16px 8px;border-radius:24px;border:3px solid #fde68a;background:#fffbeb;cursor:pointer;font-family:inherit;font-weight:900;color:#451a03}
+.pos .huruf{font-size:30px;display:block;line-height:1.5}
+.pos small{color:#b45309;font-weight:800}
+.pos.done{background:#ecfdf5;border-color:#059669}
+.pos.locked{opacity:.45;cursor:default}
+.pos:hover:not(.locked){transform:translateY(-4px)}
+.big{font-size:110px;line-height:1.4;text-align:center;background:#fffbeb;border-radius:28px;padding:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{padding:16px;border-radius:20px;border:2px solid #fde68a;background:#fffdf5;font-size:19px;font-weight:800;cursor:pointer;font-family:inherit}
+.opt:hover{border-color:#d97706}.opt.right{background:#dcfce7;border-color:#22c55e}.opt.wrong{background:#fee2e2;border-color:#ef4444}
+.feed{margin-top:16px;line-height:1.6;font-weight:700}
+.hidden{display:none!important}
+a.back{display:inline-block;margin:8px 10px;color:#b45309;font-weight:900;text-decoration:none}
+footer{padding:10px 0 34px;color:#6b5636}
+.sertif{border:4px double #d97706;border-radius:28px;padding:30px;background:#fffdf5;text-align:center}
+</style></head><body>
+<header><img src="/logo-lso.png" alt="Logo LSO">
+<div class="label">PETUALANGAN KIKO DI GURUN HURUF</div>
+<h1>Petualangan Huruf <span class="grad">Hijaiyah</span> 🕌</h1>
+<p class="sub">Temani Kiko menyusuri tujuh pos di gurun huruf. Kenali huruf hijaiyah, baca harakatnya, bedakan huruf yang mirip, dan kumpulkan bintang di setiap pos!</p></header>
+
+<div class="wrap">
+<section id="layarMasuk"><div class="grid">
+ <div class="card"><h2>Siap berangkat, Penjelajah Huruf?</h2>
+  <label for="kelas">Kelas</label>
+  <select id="kelas"><option value="">Pilih kelas</option><option>SD</option><option>SMP</option><option>SMA</option><option>Umum</option></select>
+  <label for="nama">Nama kamu</label>
+  <input id="nama" placeholder="Contoh: Siti Aminah" maxlength="40" autocomplete="name">
+  <button class="btn" id="btnMulai">Mulai Petualangan 🐪</button>
+  <p id="pesanMasuk" class="feed"></p></div>
+ <div class="card"><h2>🏆 Papan skor</h2><div id="papanSkor">Memuat peringkat…</div></div>
+</div></section>
+
+<section id="layarPeta" class="hidden">
+ <div class="status"><span class="chip">🧭 <span id="stNama"></span></span>
+ <span class="chip">⭐ Skor: <span id="stSkor">0</span></span>
+ <span class="chip">🌟 Bintang: <span id="stBintang">0</span>/7</span></div>
+ <div class="card"><h2 style="margin-top:0;text-align:center">Pilih pos berikutnya 🗺️</h2>
+ <div style="text-align:center;font-size:34px">🌴 🐪 🌵 ☀️ 🌵 🐱 🌴</div>
+ <div class="path" id="daftarPos"></div>
+ <p class="feed" style="text-align:center">Selesaikan pos secara berurutan. Jawab benar minimal 3 dari 4 soal untuk dapat bintang pos itu!</p></div>
+</section>
+
+<section id="layarSoal" class="hidden">
+ <div class="status"><span class="chip" id="soalPos"></span>
+ <span class="chip">Soal <span id="soalKe">1</span>/4</span>
+ <span class="chip">❤️ <span id="soalNyawa">3</span></span>
+ <span class="chip">⭐ <span id="soalSkor">0</span></span></div>
+ <div class="card">
+  <h2 id="soalTeks" style="text-align:center"></h2>
+  <div class="big" id="soalHuruf"></div>
+  <div style="text-align:center"><button class="btn alt" id="btnDengar">🔊 Dengarkan</button></div>
+  <div class="opts" id="soalOpsi"></div>
+  <p class="feed" id="soalUmpan"></p>
+  <button class="btn hidden" id="btnLanjut">Lanjut →</button>
+ </div>
+</section>
+
+<section id="layarHasil" class="hidden">
+ <div class="sertif"><div style="font-size:60px">🏆🕌</div>
+ <h2>Sertifikat Penjelajah Huruf</h2>
+ <p class="feed" id="hasilTeks"></p>
+ <button class="btn" onclick="location.reload()">Main lagi 🔄</button>
+ <a class="btn alt" href="/game">🎮 Semua Game</a></div>
+ <div class="card" style="margin-top:20px"><h2>🏆 Papan skor</h2><div id="papanSkorHasil">Memuat peringkat…</div></div>
+</section>
+</div>
+<footer>Let's StudyOk · تحسين القرآن &amp; Basic Arabic<br>
+<a class="back" href="/game">🎮 Semua Game</a><a class="back" href="/">🏠 Web LSO</a></footer>
+
+<script>
+const POS=[
+ {nama:'Pos Alif',huruf:[['ا','Alif','a'],['ب','Ba','ba'],['ت','Ta','ta'],['ث','Tsa','tsa']]},
+ {nama:'Pos Jim',huruf:[['ج','Jim','ja'],['ح','Ha','ha'],['خ','Kha','kha'],['د','Dal','da']]},
+ {nama:'Pos Dzal',huruf:[['ذ','Dzal','dza'],['ر','Ra','ra'],['ز','Zai','za'],['س','Sin','sa']]},
+ {nama:'Pos Syin',huruf:[['ش','Syin','sya'],['ص','Shad','sha'],['ض','Dhad','dha'],['ط','Tha','tha']]},
+ {nama:'Pos Zha',huruf:[['ظ','Zha','zha'],['ع',"'Ain","'a"],['غ','Ghain','gha'],['ف','Fa','fa']]},
+ {nama:'Pos Qaf',huruf:[['ق','Qaf','qa'],['ك','Kaf','ka'],['ل','Lam','la'],['م','Mim','ma']]},
+ {nama:'Pos Nun',huruf:[['ن','Nun','na'],['و','Waw','wa'],['ه','Ha','ha'],['ي','Ya','ya']]}
+];
+const HARAKAT=[['َ','a','fathah'],['ِ','i','kasrah'],['ُ','u','dhammah']];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[<>&"]/g,'');
+const acak=a=>[...a].sort(()=>Math.random()-.5);
+let pemain={nama:'',kelas:''},skor=0,bintang=new Set(),posSelesai=0;
+let soalList=[],soalIdx=0,benarPos=0,nyawa=3,posAktif=0,soalAktif=null;
+
+function tampil(id){['layarMasuk','layarPeta','layarSoal','layarHasil'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'});}
+async function muatPapan(elId){
+ try{const list=await(await fetch('/api/peringkat?subject=hijaiyah')).json();const el=$(elId);
+  if(!list.length){el.innerHTML='Belum ada yang main. Jadilah peringkat pertama! 🎮';return;}
+  const m=['🥇','🥈','🥉'];
+  el.innerHTML=list.slice(0,10).map((x,i)=>`<div class="rank"><span>${m[i]||(i+1)+'.'} ${esc(x.nama)}${x.kelas?' · '+esc(x.kelas):''}</span><span>${x.skor} poin</span></div>`).join('');
+ }catch{$(elId).textContent='Peringkat belum bisa dimuat.';}
+}
+muatPapan('papanSkor');
+$('btnMulai').onclick=()=>{
+ pemain.nama=$('nama').value.trim();pemain.kelas=$('kelas').value;
+ if(!pemain.kelas||!pemain.nama){$('pesanMasuk').textContent='Pilih jenjang dan isi namamu dulu ya! 🧭';return;}
+ $('stNama').textContent=pemain.nama;gambarPeta();tampil('layarPeta');
+};
+function gambarPeta(){
+ $('stSkor').textContent=skor;$('stBintang').textContent=bintang.size;
+ $('daftarPos').innerHTML=POS.map((p,i)=>{
+  const st=i<posSelesai?'done':i===posSelesai?'':'locked';
+  return `<button class="pos ${st}" ${i!==posSelesai?'disabled':''} onclick="mulaiPos(${i})">
+   <span class="huruf">${p.huruf.map(h=>h[0]).join(' ')}</span>${p.nama}<br>
+   <small>${bintang.has(i)?'🌟 Bintang didapat':i<posSelesai?'Selesai':i===posSelesai?'▶ Main di sini':'🔒 Terkunci'}</small></button>`;}).join('');
+}
+function buatSoal(p){
+ const semua=POS.flatMap(x=>x.huruf);
+ return acak(p.huruf).map((h,i)=>{
+  const jenis=i%3;
+  if(jenis===0){ // tebak nama huruf
+   const opsi=acak([h,...acak(semua.filter(x=>x[1]!==h[1])).slice(0,3)]);
+   return{teks:'Huruf apa ini?',tampil:h[0],suara:h[0],opsi:opsi.map(x=>x[1]),jawab:opsi.indexOf(h),
+    bahas:`Huruf ${h[0]} namanya ${h[1]}.`};
+  }
+  if(jenis===1){ // baca harakat
+   const hk=HARAKAT[Math.floor(Math.random()*3)];
+   const dasar=h[2].replace(/a$/,'');const benar=dasar+hk[1];
+   const opsi=acak([benar,...HARAKAT.filter(x=>x[1]!==hk[1]).map(x=>dasar+x[1]),h[1].toLowerCase()]);
+   return{teks:`Bagaimana bunyi huruf ini? (harakat ${hk[2]})`,tampil:h[0]+hk[0],suara:h[0]+hk[0],
+    opsi,jawab:opsi.indexOf(benar),bahas:`${h[0]}${hk[0]} dibaca "${benar}" — huruf ${h[1]} dengan harakat ${hk[2]}.`};
+  }
+  // bedakan huruf mirip: pilih huruf dari nama
+  const opsi=acak([h,...acak(semua.filter(x=>x[0]!==h[0])).slice(0,3)]);
+  return{teks:`Mana huruf ${h[1]}?`,tampil:'؟',suara:h[0],opsi:opsi.map(x=>x[0]),jawab:opsi.indexOf(h),
+   bahas:`Huruf ${h[1]} bentuknya ${h[0]}. Perhatikan titik dan lengkungannya ya!`};
+ });
+}
+function mulaiPos(i){
+ posAktif=i;soalList=buatSoal(POS[i]);soalIdx=0;benarPos=0;nyawa=3;
+ tampil('layarSoal');tampilSoal();
+}
+function tampilSoal(){
+ soalAktif=soalList[soalIdx];
+ $('soalPos').textContent=`🕌 ${POS[posAktif].nama}`;
+ $('soalKe').textContent=soalIdx+1;$('soalNyawa').textContent=nyawa;$('soalSkor').textContent=skor;
+ $('soalTeks').textContent=soalAktif.teks;$('soalHuruf').textContent=soalAktif.tampil;
+ $('soalUmpan').textContent='';$('btnLanjut').classList.add('hidden');
+ $('soalOpsi').innerHTML=soalAktif.opsi.map((o,j)=>`<button class="opt" onclick="jawab(${j},this)">${esc(o)}</button>`).join('');
+}
+$('btnDengar').onclick=()=>{
+ try{const u=new SpeechSynthesisUtterance(soalAktif.suara);u.lang='ar-SA';u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}
+};
+function jawab(j,btn){
+ document.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===soalAktif.jawab)o.classList.add('right');});
+ if(j===soalAktif.jawab){benarPos++;skor+=100;$('soalUmpan').innerHTML=`✅ Masya Allah, benar! +100 poin. ${esc(soalAktif.bahas)}`;}
+ else{btn.classList.add('wrong');nyawa--;$('soalNyawa').textContent=nyawa;
+  $('soalUmpan').innerHTML=`❌ Hampir! ${esc(soalAktif.bahas)}`;}
+ $('soalSkor').textContent=skor;
+ $('btnLanjut').textContent=soalIdx<3?'Soal berikutnya →':'Selesai pos ini 🌟';
+ $('btnLanjut').classList.remove('hidden');
+}
+$('btnLanjut').onclick=async()=>{
+ if(soalIdx<3){soalIdx++;tampilSoal();return;}
+ if(benarPos>=3){bintang.add(posAktif);skor+=50;}
+ posSelesai=Math.max(posSelesai,posAktif+1);
+ if(posSelesai<POS.length){gambarPeta();tampil('layarPeta');return;}
+ $('hasilTeks').innerHTML=`${esc(pemain.nama)} (${esc(pemain.kelas)}) menyelesaikan petualangan tujuh pos dengan <b>${bintang.size} dari 7 bintang</b> dan skor <b>${skor} poin</b>. ${bintang.size===7?'Sempurna! Kamu Penjelajah Huruf sejati! 🎉':'Terus berlatih membaca hurufnya ya! 💪'}`;
+ tampil('layarHasil');
+ try{await fetch('/api/skor',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({subject:'hijaiyah',nama:pemain.nama,kelas:pemain.kelas,skor,total:3150})});}catch{}
+ muatPapan('papanSkorHasil');
+};
+</script></body></html>

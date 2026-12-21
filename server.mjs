@@ -208,9 +208,9 @@ export const handler = async (req, res) => {
   const p = url.pathname;
 
   // halaman
-  if (p === '/' || p === '/admin' || p === '/kuis' || p === '/menulis' || p === '/game' || p === '/tebak' || p === '/kuis-jepang' || p === '/susun' || p === '/susun-inggris' || p === '/memory' || p === '/balapan' || p === '/dengarkan' || p === '/ular' || p === '/jelajah-nusantara') {
+  if (p === '/' || p === '/admin' || p === '/kuis' || p === '/menulis' || p === '/game' || p === '/tebak' || p === '/kuis-jepang' || p === '/susun' || p === '/susun-inggris' || p === '/memory' || p === '/balapan' || p === '/dengarkan' || p === '/ular' || p === '/jelajah-nusantara' || p === '/hijaiyah') {
     const file = path.join(__dirname, 'public',
-      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : p === '/menulis' ? 'menulis.html' : p === '/game' ? 'game.html' : p === '/tebak' ? 'tebak.html' : p === '/kuis-jepang' ? 'kuis-jepang.html' : p === '/susun' ? 'susun.html' : p === '/susun-inggris' ? 'susun-inggris.html' : p === '/memory' ? 'memory.html' : p === '/balapan' ? 'balapan.html' : p === '/dengarkan' ? 'dengarkan.html' : p === '/ular' ? 'ular.html' : p === '/jelajah-nusantara' ? 'jelajah-nusantara.html' : 'admin.html');
+      p === '/' ? 'index.html' : p === '/kuis' ? 'kuis.html' : p === '/menulis' ? 'menulis.html' : p === '/game' ? 'game.html' : p === '/tebak' ? 'tebak.html' : p === '/kuis-jepang' ? 'kuis-jepang.html' : p === '/susun' ? 'susun.html' : p === '/susun-inggris' ? 'susun-inggris.html' : p === '/memory' ? 'memory.html' : p === '/balapan' ? 'balapan.html' : p === '/dengarkan' ? 'dengarkan.html' : p === '/ular' ? 'ular.html' : p === '/jelajah-nusantara' ? 'jelajah-nusantara.html' : p === '/hijaiyah' ? 'hijaiyah.html' : 'admin.html');
     return fs.readFile(file, (e, d) => e ? send(res, 500, 'halaman tidak ditemukan', 'text/plain')
       : send(res, 200, d.toString(), MIME['.html']));
   }
@@ -279,7 +279,7 @@ export const handler = async (req, res) => {
     return send(res, 200, cache.susunInggris || []);
   }
   if (p === '/api/peringkat' && req.method === 'GET') {
-    const subject = ['japanese','nusantara'].includes(url.searchParams.get('subject'))
+    const subject = ['japanese','nusantara','hijaiyah'].includes(url.searchParams.get('subject'))
       ? url.searchParams.get('subject') : 'english';
     const list = (cache.skor || []).filter(x => x.subject === subject)
       .sort((a,b)=>b.skor-a.skor || a.tanggal-b.tanggal).slice(0,20)
@@ -288,14 +288,14 @@ export const handler = async (req, res) => {
   }
   if (p === '/api/skor' && req.method === 'POST') {
     const b = await readBody(req);
-    const subject = ['japanese','nusantara'].includes(b.subject) ? b.subject : 'english';
+    const subject = ['japanese','nusantara','hijaiyah'].includes(b.subject) ? b.subject : 'english';
     const skor = Math.max(0, Math.min(100000, Number(b.skor)||0));
     const total = Math.max(0, Math.min(100000, Number(b.total)||0));
     let nama, email = '', kelas = '';
-    if (subject === 'nusantara') {
+    if (subject === 'nusantara' || subject === 'hijaiyah') {
       // Jelajah Nusantara: pemain masuk dengan nama + kelas, tanpa akun
       nama = String(b.nama || '').trim().slice(0, 40);
-      kelas = ['5A','5B','6A'].includes(b.kelas) ? b.kelas : '';
+      kelas = ['5A','5B','6A','SD','SMP','SMA','Umum'].includes(b.kelas) ? b.kelas : '';
       if (!nama || !kelas) return send(res, 400, { error: 'nama dan kelas wajib diisi' });
     } else {
       const t = req.headers['x-user-token'];
