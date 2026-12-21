@@ -162,9 +162,23 @@ function tampilSoal(){
  $('soalUmpan').textContent='';$('btnLanjut').classList.add('hidden');
  $('soalOpsi').innerHTML=soalAktif.opsi.map((o,j)=>`<button class="opt" onclick="jawab(${j},this)">${esc(o)}</button>`).join('');
 }
+let audioDengar=null;
 $('btnDengar').onclick=()=>{
- try{const u=new SpeechSynthesisUtterance(soalAktif.suara);u.lang='ar-SA';u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}
+ if(!soalAktif)return;
+ const btn=$('btnDengar');btn.textContent='🔊 Memutar…';
+ const selesai=()=>{btn.textContent='🔊 Dengarkan';};
+ try{
+  if(audioDengar){audioDengar.pause();}
+  audioDengar=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+encodeURIComponent(soalAktif.suara));
+  audioDengar.onended=selesai;audioDengar.onerror=()=>{selesai();suaraCadangan();};
+  audioDengar.play().catch(()=>{selesai();suaraCadangan();});
+ }catch{selesai();suaraCadangan();}
 };
+function suaraCadangan(){
+ try{const u=new SpeechSynthesisUtterance(soalAktif.suara);u.lang='ar-SA';u.rate=.7;
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('ar'));if(v)u.voice=v;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}
+}
 function jawab(j,btn){
  document.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===soalAktif.jawab)o.classList.add('right');});
  if(j===soalAktif.jawab){benarPos++;skor+=100;$('soalUmpan').innerHTML=`✅ Masya Allah, benar! +100 poin. ${esc(soalAktif.bahas)}`;}
